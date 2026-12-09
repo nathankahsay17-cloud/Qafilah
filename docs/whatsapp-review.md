@@ -1,0 +1,17 @@
+# Review a listing in WhatsApp
+
+The optional server inbox accepts Arabic or English voice notes on a configured WhatsApp Business number. A seller describes a product, quantity and AED price. Qafilah replies with an editable private review link, a text summary and a playable AI-generated Arabic recording. The readback script uses Emirati Arabic. Automated speech recognition, dialect pronunciation and product names should be validated with participating sellers.
+
+1. From the test seller’s phone, send “I have 15 boxes of Khalas dates at 25 dirhams a box in Mezaira’a.”
+2. Reply “Make that 12 boxes” or «خلّ الكمية ١٢ علبة». The next readback should give 12 boxes at AED 25 per box. A price correction can be sent separately. For multiple products, name the item. The link supports edits to any field.
+3. Share the precise pickup point using WhatsApp’s location attachment. The pilot accepts coordinates within its Al Dhafra service bounds. A neighborhood name is useful for display but cannot authorize an exact pin.
+4. Listen to the summary and permission prompt. Say «انشر» or “Publish” to share the seller’s WhatsApp number and pickup pin publicly. “Cancel” or «إلغي المسودة» closes the draft. “New offer” or «عرض يديد» followed by the new details starts a separate offer.
+5. The private link can also publish the reviewed offer and show its pickup requests. It expires after 24 hours. On subsequent webhook deliveries the server removes expired private drafts. It retains message IDs, the phone number and sent readback text for up to seven days to recognize retries. The shared marketplace ledger counts a sale after seller confirmation. Sending a note, sharing a location and opening a private link each leave the offer unpublished until the seller approves it.
+
+## Connecting a business number
+
+The static judge walkthrough works with the included examples. For real inbound WhatsApp, run the Node server with persistent SQLite or the Worker with migrated D1 and expose the same origin over HTTPS. Set `WA_APP_SECRET`, `WA_VERIFY_TOKEN`, `WA_ACCESS_TOKEN`, `WA_PHONE_NUMBER_ID`, `META_GRAPH_VERSION`, `OPENAI_API_KEY` and `PUBLIC_ORIGIN` in the server environment. Register `<PUBLIC_ORIGIN>/api/whatsapp` for the business number, verify the challenge and subscribe to `messages`. Use the active Graph version and a Meta access token permitted to read inbound media and send business messages. Follow Meta’s testing instructions for permitted test recipients. Configure provider credentials before using real people’s recordings.
+
+The default transcription, listing extraction and readback models have independent overrides named `OPENAI_TRANSCRIPTION_MODEL`, `OPENAI_DRAFT_MODEL`, `OPENAI_SPEECH_MODEL` and `OPENAI_SPEECH_VOICE`. Speech defaults to `gpt-4o-mini-tts` with the `coral` voice. Select a supported model accepting speech instructions and MP3 output. If speech generation, upload or audio delivery fails, the seller still receives the full text readback and private review link. The outgoing MP3 is an audio attachment. Test the voice, number and webhook from a real enrolled account before claiming a live field trial.
+
+To run the locally mocked end-to-end test, use `node --test tests/voice-conversation.test.mjs`. It exercises the signed webhook with simulated Meta and OpenAI responses and writes to temporary in-memory SQLite. The same SQL transactions run against D1. The tests make no external calls.
