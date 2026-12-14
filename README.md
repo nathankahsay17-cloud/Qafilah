@@ -2,7 +2,7 @@
 
 [![Watch the Qafilah walkthrough](readme-video.jpg)](public/pilot/media/demo.mp4?raw=true)
 
-**[▶ Watch video · Full project walkthrough · 1 minute](public/pilot/media/demo.mp4?raw=true)** · Team Wasl · Tatweer Community
+**[▶ Watch video · Full project walkthrough ·](public/pilot/media/demo.mp4?raw=true)** · Team Wasl · Tatweer Community
 
 The film follows a Liwa date grower from a familiar WhatsApp voice note to a bilingual market listing, and a passing visitor from discovery to a paid AED 25 pickup. It also demonstrates spoken quantity corrections, demand-led food preparation, QR grower labels and seller-confirmed receipts.
 
