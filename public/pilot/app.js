@@ -97,13 +97,44 @@ function setDraft(result){
  inboxDraft=null;
  drafting=result.items.length?result.items.map(x=>({...x,id:id()})):[{id:id(),en:'',ar:'',unit:'piece',qty:null,price:null,suggested:null}];transcriptReview=result.unmatchedText||'';
  el('place').value=result.place||'';el('lat').value=result.lat??'';el('lon').value=result.lon??'';if(pinMap)pinMarker?.setLatLng([result.lat??23.1445,result.lon??53.77694]);
- el('draft-items').innerHTML=drafting.map((it,i)=>'<div class="draft-card"><h4>Product '+(i+1)+'</h4><div class="formgrid">'+field('English name','en-'+i,it.en,'text','required maxlength="90"')+field('Arabic name','ar-'+i,it.ar,'text','required maxlength="90" dir="auto" lang="ar"')+field('Quantity available','qty-'+i,it.qty??'','number','required min="1" max="10000" step="1"')+field('Price per unit (AED)','price-'+i,it.price??it.suggested??'','number','required min=".01" max="100000" step=".01"')+field('Unit','unit-'+i,it.unit,'text','required maxlength="24"')+'</div><p class="meta">'+(it.price!=null?'Price taken from the transcript.':it.suggested!=null?'Editable catalogue suggestion. Bulk stock of 20 or more gets a 10% discount, rounded to AED.':'Enter the selling price.')+'</p></div>').join('');
+ el('draft-items').innerHTML=drafting.map((it,i)=>'<div class="draft-card"><h4>Product '+(i+1)+'</h4><div class="formgrid">'+field('English name','en-'+i,it.en,'text','required maxlength="90"')+field('Arabic name','ar-'+i,it.ar,'text','required maxlength="90" dir="auto" lang="ar"')+field('Quantity available','qty-'+i,it.qty??'','number','required min="1" max="10000" step="1"')+field('Price per unit (AED)','price-'+i,it.price??it.suggested??'','number','required min=".01" max="100000" step=".01"')+field('Unit','unit-'+i,it.unit??'','text','required maxlength="24"')+'</div><p class="meta">'+(it.price!=null?'Price taken from the transcript.':it.suggested!=null?'Editable catalogue suggestion. Bulk stock of 20 or more gets a 10% discount, rounded to AED.':'Enter the selling price.')+'</p></div>').join('');
  el('draft-count').textContent=drafting.length+' product'+(drafting.length===1?'':'s');el('draft-empty').hidden=true;el('listing-form').hidden=false;el('studio-error').hidden=true;
  voice.enable();el('draft-note').textContent=transcriptReview?'Review unmatched wording and complete any missing details: '+transcriptReview:'Check the stock, prices and exact pickup pin before publishing.';
 }
 function parse(){const t=el('transcript').value.trim();if(!t){notice('Enter a transcript or play the example voice note.');return;}setDraft(catalog.parse(t));el('voice-state').textContent='Transcript parsed';}
 el('simulate-note').onclick=()=>{el('transcript').value=lang==='ar'?catalog.sampleAr:catalog.sampleEn;parse();el('voice-state').textContent='Sample audio · example transcript';el('sample-audio').currentTime=0;el('sample-audio').play().catch(()=>{});};
 el('parse-note').onclick=parse;el('manual').onclick=()=>setDraft({items:[],place:'',lat:null,lon:null,unmatchedText:''});
+let aiRecording=null, recordedAudio=null;
+el('ai-audio').onchange=()=>{recordedAudio=null;el('ai-status').textContent=el('ai-audio').files[0]?.name||'Enter an offer or record a voice note.';};
+el('ai-record').onclick=async()=>{
+ if(aiRecording){aiRecording.stop();return;}
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){el('ai-status').textContent='Recording is unavailable in this browser. Upload a voice note or type an offer.';return;}
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  const chunks=[],recorder=new MediaRecorder(stream);
+  aiRecording=recorder;recordedAudio=null;el('ai-audio').value='';
+  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+  recorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());aiRecording=null;el('ai-record').textContent='Record voice for AI';recordedAudio=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});el('ai-status').textContent='Recording ready. Select Analyze with AI to build the draft.';};
+  recorder.start();el('ai-record').textContent='Stop recording';el('ai-status').textContent='Recording your offer…';
+ }catch{el('ai-status').textContent='Microphone unavailable. Upload a voice note or type an offer.';}
+};
+el('ai-analyze').onclick=async()=>{
+ const button=el('ai-analyze'),audio=el('ai-audio').files[0]||recordedAudio,transcript=el('transcript').value.trim();
+ if(!audio&&!transcript){el('ai-status').textContent='Record or upload a voice note, or type an offer first.';return;}
+ if(audio?.size>12*1024*1024){el('ai-status').textContent='Choose a recording under 12 MB.';return;}
+ button.disabled=true;el('ai-status').textContent='AI is transcribing and building the listing…';
+ try{
+  const form=new FormData();if(audio)form.set('audio',audio,'seller-note.'+(audio.name?.split('.').pop()||'webm'));else form.set('transcript',transcript);
+  const response=await fetch('/api/analyze',{method:'POST',body:form,signal:AbortSignal.timeout(80000)});
+  const data=await response.json().catch(()=>({error:'AI analysis needs the Qafilah server and its OpenAI API key.'}));if(!response.ok)throw Error(data.error||'AI analysis is unavailable.');
+  const location=data.draft.place?catalog.parse(data.draft.place):{place:'',lat:null,lon:null};
+  setDraft({...location,place:data.draft.place||'',items:data.draft.items,unmatchedText:''});
+  el('transcript').value=data.transcript;el('voice-state').textContent='AI draft ready';
+  el('ai-status').textContent='AI draft ready. Check every product, price, quantity and pickup pin before publishing.';
+  if(data.draft.items.length)voice.speak();
+ }catch(error){el('ai-status').textContent=error.name==='TimeoutError'?'AI took too long. Try again.':error.message;}
+ finally{button.disabled=false;}
+};
 el('record-note').onclick=()=>{
  if(recognition){recognition.stop();return;}const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){notice('This browser has no speech recognition. Type a transcript or play the sample.');el('transcript').focus();return;}
  const r=new SR();r.lang=lang==='ar'?'ar-AE':'en-US';r.interimResults=false;r.continuous=false;recognition=r;el('voice-state').textContent='Listening…';el('record-note').innerHTML=icon('mic')+'Stop recording';
