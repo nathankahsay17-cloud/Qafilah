@@ -8,17 +8,6 @@ The film follows a Liwa date grower from a familiar WhatsApp voice note to a bil
 
 Qafilah helps Al Dhafra families, home kitchens and local artisans reach visitors travelling along the Liwa festival route. Instead of requiring every seller to learn a new marketplace interface, the prototype demonstrates how Arabic or English voice notes can become reviewable bilingual offers. Visitors discover stalls along their journey, arrange pickups and reconnect with producers after the festival.
 
-## Run it
-
-From the extracted repository root, run:
-
-```sh
-python3 -m http.server 4173
-```
-
-Open [the local marketplace](http://localhost:4173/public/pilot/index.html). The included browser demo uses sample listings, locally stored demo orders, a bundled route map and prerecorded voice examples. No API credentials are required for the scripted browser demonstration.
-
-Open [the local video guide](http://localhost:4173/public/pilot/guide.html) to watch the walkthrough with optional English captions.
 ## Try the working prototype
 
 | Try this | See what happens |
