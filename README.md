@@ -4,7 +4,7 @@
 
 **[▶ Watch video · Full project walkthrough](public/pilot/media/demo.mp4?raw=true)** · Team Wasl · Tatweer Community
 
-The film follows a Liwa date grower from a familiar WhatsApp voice note to a bilingual market listing, and a passing visitor from discovery to a paid AED 25 pickup. It also demonstrates spoken quantity corrections, demand-led food preparation, QR grower labels and seller-confirmed receipts.
+The film follows a Liwa date grower from a familiar WhatsApp voice note to a bilingual market listing, and a passing visitor from discovery to a paid AED 25 pickup. It also demonstrates spoken quantity corrections, QR grower labels, repeat orders and seller-confirmed receipts.
 
 Qafilah helps Al Dhafra families, home kitchens and local artisans reach visitors travelling along the Liwa festival route. Instead of requiring every seller to learn a new marketplace interface, the prototype demonstrates how Arabic or English voice notes can become reviewable bilingual offers. Visitors discover stalls along their journey, arrange pickups and reconnect with producers after the festival.
 
@@ -94,5 +94,6 @@ We will then test reservation-led kitchen preparation and grower QR labels with 
 - `public/pilot/media/` — video, poster, captions, sample audio and illustrations.
 - `docs/` — audio scripts, WhatsApp review workflow and integration requirements.
 - `drizzle/` — SQL migration files for the documented shared-market architecture.
+- `server/` — Node.js services for the shared market, order confirmation, optional AI analysis and WhatsApp integration.
 
-The archive references `public/pilot/qafilah.css`, which is not included in this snapshot. The other bundled stylesheets are available, but the missing stylesheet may affect presentation. The `npm start` and `npm test` scripts also reference files not present in the archive; use the static launch instructions above instead.
+Run `npm start` from the repository root for the shared market. Demo listings stay in the browser that created them. The automated test files referenced by `npm test` are absent from this snapshot.
