@@ -1,8 +1,6 @@
 # Qafilah · قافلة
 
-**[Open the interactive Qafilah demo](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/index.html#studio)** · [Run it locally](#run-qafilah)
-
-On a phone, tablet or computer, use a current browser. If the preview host shows a notice, choose **Open the page**. This third-party preview runs the public files from GitHub. Use sample data only.
+**[Open demo website](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/index.html#studio)** 
 
 [![Watch the Qafilah walkthrough](readme-video.jpg)](public/pilot/media/demo.mp4?raw=true)
 
