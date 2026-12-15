@@ -244,7 +244,8 @@
 
   function parse(input) {
     const sourceText=String(input == null ? '' : input).trim();
-    const inventoryText=normalize(sourceText).replace(coordinates,' ').replace(/\+[\d\s()-]{7,}/g,' ');
+    const {shop,offer}=splitStall(sourceText);
+    const inventoryText=normalize(offer).replace(coordinates,' ').replace(/\+[\d\s()-]{7,}/g,' ');
     const words=tokens(inventoryText);
     const mentions=mentionsFrom(words,products);
     for (const m of mentions) m.fields={qty:null,price:null,unit:m.entry.item.unit};
@@ -272,11 +273,31 @@
       key:entry.item.key,en:entry.item.en,ar:entry.item.ar,unit:fields.unit,qty:fields.qty,price:fields.price,
       suggested:suggestPrice(entry.item.key,fields.qty,fields.unit)
     }));
-    const unmatchedText=unknownFragments(sourceText,items.length>0);
-    const location=pickup(sourceText);
-    return {items,...location,sourceText,unmatchedText,needsReview:!items.length||!location.place||!!unmatchedText||items.some(i=>i.qty==null||i.price==null)};
+    const unmatchedText=unknownFragments(offer,items.length>0);
+    const location=pickup(offer);
+    return {items,...location,shop,sourceText,unmatchedText,needsReview:!items.length||!location.place||!!unmatchedText||items.some(i=>i.qty==null||i.price==null)};
   }
-  const api={parse,sampleAr,sampleEn,catalog,places,pricingRule,suggestPrice};
+  // A seller's explicit name must never be replaced with the demo identity.
+  function splitStall(text) {
+    const match=String(text).match(/(?:^|[،,\n.؛;!?]\s*|\s+)(?:my (?:stall|shop) is(?: called)?|(?:stall|shop)(?: name)?\s*[:=]|اسم (?:متجري|المتجر|المحل|محلي|البسطة|بسطتي)\s*[:=]?)\s*([^,،؛;.!?\n]{1,80})(?=[,،؛;.!?\n]|$)/iu);
+    return {shop:match?.[1].trim()||'',offer:match?text.replace(match[0],' ').trim():text};
+  }
+  function fromAnalysis(transcript,draft){
+    const {shop,offer}=splitStall(transcript);
+    const spoken=pickup(offer);
+    const named=draft.place?pickup(draft.place):null;
+    const pin=spoken.placeKey==='pin'?spoken:(named||spoken);
+    return {
+      shop:draft.shop||shop,
+      place:draft.place||pin.place||'',
+      lat:pin.lat,lon:pin.lon,placeKey:pin.placeKey,
+      items:draft.items.map(item=>{
+        const match=catalog.find(entry=>entry.en.toLowerCase()===item.en.toLowerCase()||entry.ar===item.ar);
+        return {...item,key:match?.key};
+      })
+    };
+  }
+  const api={parse,pickup,fromAnalysis,sampleAr,sampleEn,catalog,places,pricingRule,suggestPrice};
   root.QafilahCatalog=api;
   if (typeof module==='object'&&module.exports) module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);

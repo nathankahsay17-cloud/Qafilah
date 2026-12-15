@@ -8,10 +8,11 @@ window.QafilahVoice = function setupVoice({setDraft, getItems}) {
   function speak(){
     enable();const rows=getItems();if(!rows.length)return;
     const r=rows[0],place=el('place').value.trim();
-    const exact=rows.length===1&&/khalas/i.test(r.en)&&r.ar==='تمر خلاص'&&r.unit==='box'&&r.price===25&&[12,15].includes(r.qty)&&/mezair|مزيرعة/i.test(place);
+    const exact=el('listing-form').matches(':valid')&&rows.length===1&&/khalas/i.test(r.en)&&r.ar==='تمر خلاص'&&r.unit==='box'&&r.price===25&&[12,15].includes(r.qty)&&/mezair|مزيرعة/i.test(place);
     const clip=exact?'review-'+r.qty:null,sample=window.QafilahSamples[clip];
-    const ar=sample?.transcript_ar||rows.map(x=>x.qty+' × '+x.ar+'، سعر الوحدة '+x.price+' درهم').join('. ')+'. الاستلام من '+place+'. إذا كل شي صح، قولي انشري.';
-    const en=sample?.translation_en||rows.map(x=>x.qty+' × '+x.en+' at AED '+x.price+' per '+x.unit).join(' · ')+'. Pickup in '+place+'.';
+    const complete=place&&rows.every(x=>x.qty>0&&x.price>0&&x.unit&&x.en&&x.ar)&&el('listing-form').matches(':valid');
+    const ar=sample?.transcript_ar||rows.map(x=>(x.qty>0?x.qty+' × ':'الكمية غير محددة، ')+(x.ar||'منتج')+'، '+(x.price>0?'سعر الوحدة '+x.price+' درهم':'السعر غير محدد')).join('. ')+'. '+(place?'الاستلام من '+place:'مكان الاستلام غير محدد')+(complete?'. إذا كل شي صح، قولي انشري.':'. راجعي البيانات الناقصة قبل النشر.');
+    const en=sample?.translation_en||rows.map(x=>(x.qty>0?x.qty+' × ':'Quantity needed · ')+(x.en||'Item')+(x.price>0?' at AED '+x.price:' · Price needed')+(x.unit?' per '+x.unit:' · Unit needed')).join(' · ')+(place?'. Pickup in '+place+'.':'. Pickup location needed.')+(complete?'':' Check the missing fields before publishing.');
     el('voice-ar').textContent=ar;el('voice-en').textContent=en;el('voice-indicator').textContent=clip?'Recorded Emirati-script readback':'Draft readback';
     const serial=++generation;audio.pause();window.speechSynthesis?.cancel();
     function next(){if(serial===generation&&handsFree)listen();}
@@ -22,7 +23,7 @@ window.QafilahVoice = function setupVoice({setDraft, getItems}) {
   function command(raw){
     const t=normalize(raw),rows=getItems();if(!rows.length){notice('Start the date example or prepare a draft first.');return;}
     if(/^(publish( it| now| listing)?|confirm and publish|انشر[يه]?|انشر العرض|نشر|تاكيد النشر)$/.test(t)){
-      stop();if(!el('listing-form').reportValidity()){notice('Check the highlighted listing field before publishing.');return;}
+      stop();if(el('publish-listing').disabled){notice('Review the current offer before publishing.');return;}if(!el('listing-form').reportValidity()){notice('Check the highlighted listing field before publishing.');return;}
       el('listing-form').requestSubmit();return;
     }
     if(/^(repeat|read back|عيدي|عيد|اقرا|اقري)$/.test(t)){speak();return;}
@@ -31,7 +32,7 @@ window.QafilahVoice = function setupVoice({setDraft, getItems}) {
     if(/don't|do not|don't|لا تغير|لا تعدل/.test(t)){el('voice-indicator').textContent='The previous draft is still ready for review.';return;}
     const price=/price|dirham|سعر|درهم/.test(t),quantity=/box|quantity|make that|علب|كمي|خليها|خلها|عدد/.test(t);
     if((price===quantity)||(!Number.isFinite(value)||(!price&&!Number.isInteger(value))||Math.abs(value*100-Math.round(value*100))>.000001)||value<=0||value>(price?100000:10000)){el('voice-indicator').textContent='Say a single correction, for example “Make that 12 boxes”, or say “Publish”.';return;}
-    el((price?'price-':'qty-')+'0').value=value;speak();
+    const input=el((price?'price-':'qty-')+'0');input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));speak();
   }
   function listen(){
     if(!handsFree||listening)return;
@@ -45,7 +46,7 @@ window.QafilahVoice = function setupVoice({setDraft, getItems}) {
     try{sr.start();}catch{stop();el('voice-indicator').textContent='Microphone unavailable. Use the example commands.';}
   }
   el('voice-start').onclick=()=>{stop();el('sample-audio').pause();el('visibility').value='sample';el('visibility').dispatchEvent(new Event('change'));el('transcript').value='عندي خمسطعش علبة تمر خلاص، العلبة بخمسة وعشرين درهم، والاستلام من مزيرعة.';
-    el('shop').value='Mezaira’a family stall';setDraft({items:[{key:'khalas',en:'Khalas dates',ar:'تمر خلاص',unit:'box',qty:15,price:25,grower:'mezairaa'}],place:'Mezaira’a',lat:23.1445,lon:53.77694});speak();};
+    setDraft({shop:'Mezaira’a family stall',items:[{key:'khalas',en:'Khalas dates',ar:'تمر خلاص',unit:'box',qty:15,price:25,grower:'mezairaa'}],place:'Mezaira’a',lat:23.1445,lon:53.77694},'Sample');speak();};
   el('voice-mic').onclick=()=>{if(handsFree){stop();return;}if(!getItems().length){el('voice-start').click();handsFree=true;el('voice-mic').textContent='Stop voice commands';return;}audio.pause();window.speechSynthesis?.cancel();handsFree=true;listen();};
   el('voice-correct').onclick=()=>command('Make that 12 boxes');el('voice-publish').onclick=()=>command('Publish');el('voice-replay').onclick=speak;el('voice-apply').onclick=()=>command(el('voice-text').value);
   function reviewRecording(){handsFree=true;el('voice-mic').textContent='Stop voice commands';speak();}

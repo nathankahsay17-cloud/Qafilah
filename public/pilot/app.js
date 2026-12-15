@@ -50,7 +50,7 @@ function display(raw,scroll=false){
  let v=raw;if(v.startsWith('listing=')){selected=decodeURIComponent(v.slice(8));v='market';}page=Object.hasOwn(pageText,v)?v:'market';nav(page);
  const [k,h,sub,bt,ico]=pageText[page];el('hero-kicker').textContent=k;el('hero-title').textContent=h;el('hero-sub').textContent=sub;el('hero-action').innerHTML=icon(ico)+esc(bt);
  el('metrics').hidden=page!=='market';if(page==='market'){drawMarket();setTimeout(()=>map?.invalidateSize(),50);}else if(page==='ledger'){drawLedger();sync();}else if(page==='community'){community.draw();community.refresh();}else if(pinMap){setTimeout(()=>pinMap.invalidateSize(),30);}
- if(page!=='studio'){voice.stop();if(recognition)recognition.stop();}if(scroll)window.scrollTo(0,0);
+ if(page!=='studio'){cancelAnalysis();if(aiRecording||recordingStart)clearRecording();voice.stop();if(recognition)recognition.stop();}if(scroll)window.scrollTo(0,0);
 }
 function projection(listing){return LiwaMap.projectOnRoute([listing.lat,listing.lon]);}
 function distanceAhead(l){let p=projection(l);return p.alongKm-fraction*LiwaMap.routeKm;}
@@ -112,48 +112,282 @@ el('stalls').onclick=e=>{const b=e.target.closest('[data-listing]');if(b)pick(b.
 el('detail').onclick=e=>{if(e.target.closest('[data-order]')){openOrder();return;}if(e.target.closest('[data-save]')){saved=saved.includes(selected)?saved.filter(s=>s!==selected):[...saved,selected];save('qafilah-saved-v1',saved);drawMarket();}};
 function setLang(v){lang=v;el('ar-mode').classList.toggle('active',v==='ar');el('en-mode').classList.toggle('active',v==='en');el('sample-audio').src='media/vendor-'+v+'.mp3';el('transcript').placeholder=v==='ar'?'عندي تمر خلاص في مزيرعة…':'I have 15 boxes of Khalas dates…';}
 el('ar-mode').onclick=()=>setLang('ar');el('en-mode').onclick=()=>setLang('en');
-function setDraft(result){
- inboxDraft=null;
- drafting=result.items.length?result.items.map(x=>({...x,id:id()})):[{id:id(),en:'',ar:'',unit:'piece',qty:null,price:null,suggested:null}];transcriptReview=result.unmatchedText||'';
- el('place').value=result.place||'';el('lat').value=result.lat??'';el('lon').value=result.lon??'';if(pinMap)pinMarker?.setLatLng([result.lat??23.1445,result.lon??53.77694]);
- el('draft-items').innerHTML=drafting.map((it,i)=>'<div class="draft-card"><h4>Product '+(i+1)+'</h4><div class="formgrid">'+field('English name','en-'+i,it.en,'text','required maxlength="90"')+field('Arabic name','ar-'+i,it.ar,'text','required maxlength="90" dir="auto" lang="ar"')+field('Quantity available','qty-'+i,it.qty??'','number','required min="1" max="10000" step="1"')+field('Price per unit (AED)','price-'+i,it.price??it.suggested??'','number','required min=".01" max="100000" step=".01"')+field('Unit','unit-'+i,it.unit??'','text','required maxlength="24"')+'</div><p class="meta">'+(it.price!=null?'Price taken from the transcript.':it.suggested!=null?'Editable catalogue suggestion. Bulk stock of 20 or more gets a 10% discount, rounded to AED.':'Enter the selling price.')+'</p></div>').join('');
- el('draft-count').textContent=drafting.length+' product'+(drafting.length===1?'':'s');el('draft-empty').hidden=true;el('listing-form').hidden=false;el('studio-error').hidden=true;
- voice.enable();el('draft-note').textContent=transcriptReview?'Review unmatched wording and complete any missing details: '+transcriptReview:'Check the stock, prices and exact pickup pin before publishing.';
+let draftSource='';
+function checkSource(){
+ const stale=!el('listing-form').hidden&&(recordingStart||!!aiRecording||!!recordedAudio||!!activeAnalysis||draftSource!==el('transcript').value.trim());
+ el('draft-outdated').hidden=!stale;
+ el('publish-listing').disabled=stale;
+ el('voice-publish').disabled=stale||el('listing-form').hidden;
+ return !stale;
 }
-function parse(){const t=el('transcript').value.trim();if(!t){notice('Enter a transcript or play the example voice note.');return;}setDraft(catalog.parse(t));el('voice-state').textContent='Transcript parsed';}
-el('simulate-note').onclick=()=>{el('transcript').value=lang==='ar'?catalog.sampleAr:catalog.sampleEn;parse();el('voice-state').textContent='Sample audio · example transcript';el('sample-audio').currentTime=0;el('sample-audio').play().catch(()=>{});};
-el('parse-note').onclick=parse;el('manual').onclick=()=>setDraft({items:[],place:'',lat:null,lon:null,unmatchedText:''});
-let aiRecording=null, recordedAudio=null;
-el('ai-audio').onchange=()=>{recordedAudio=null;el('ai-status').textContent=el('ai-audio').files[0]?.name||'Enter an offer or record a voice note.';};
-el('ai-record').onclick=async()=>{
- if(aiRecording){aiRecording.stop();return;}
- if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){el('ai-status').textContent='Recording is unavailable in this browser. Upload a voice note or type an offer.';return;}
+function returnToOffer(){
+ const target=el('studio-input');
+ target.scrollIntoView({block:'start'});el('transcript').focus({preventScroll:true});
+}
+el('update-offer').onclick=returnToOffer;
+el('create-offer').onclick=returnToOffer;
+el('restore-offer').onclick=()=>{
+ cancelAnalysis();clearRecording();el('transcript').value=draftSource;checkSource();
+ statusAI('Current draft kept. Review it before publishing.');
+};
+function reviewFields(){
+ const form=el('listing-form');
+ if(form.hidden)return;
+ const fields=[];
+ function check(id,label){
+  const input=el(id);
+  const missing=!input.value.trim()||!input.validity.valid||
+    (id==='phone'&&!/^[1-9]\d{7,14}$/.test(input.value.replace(/[\s()+-]/g,'').replace(/^00/,'')));
+  input.dataset.needed=String(missing);
+  if(missing)fields.push({id,label});
+ }
+ drafting.forEach((_,i)=>{
+  const prefix=drafting.length>1?'Item '+(i+1)+' · ':'';
+  for(const [id,label] of [['en','English name'],['ar','Arabic name'],['qty','Quantity'],['price','Unit price'],['unit','Unit']])check(id+'-'+i,prefix+label);
+ });
+ check('shop','Stall name');check('place','Pickup location');
+ check('lat','Latitude');check('lon','Longitude');
+ if(el('visibility').value==='shared'){
+  check('phone','WhatsApp number');
+  if(!el('consent').checked)fields.push({id:'consent',label:'Permission to publish'});
+ }
+ const summary=el('draft-check'),title=document.createElement('strong');
+ summary.className='note mt'+(fields.length?' gold':'');
+ title.textContent=fields.length?'Review '+fields.length+' missing or invalid '+(fields.length===1?'field':'fields'):'All required fields filled';
+ summary.replaceChildren(title);
+ if(fields.length){
+  const links=document.createElement('div');links.className='gap-links';
+  for(const {id,label} of fields){
+   const go=document.createElement('button');go.type='button';go.textContent=label;
+   go.onclick=()=>{el(id).focus({preventScroll:true});el(id).scrollIntoView({block:'center'});};
+   links.append(go);
+  }
+  summary.append(links);
+ }else summary.append('Confirm the prices and pickup pin before publishing.');
+ el('see-draft').textContent=fields.length?'Review draft · '+fields.length+' to check':'Review completed draft';
+ el('see-draft').hidden=false;
+}
+function usePin(lat,lon,source){
+ const valid=Number.isFinite(lat)&&lat>=22&&lat<=25&&Number.isFinite(lon)&&lon>=51&&lon<=55;
+ el('lat').value=valid?lat:'';el('lon').value=valid?lon:'';
+ el('pin-source').textContent=valid?source:'Choose a pickup pin on the map or enter its coordinates.';
+ if(pinMap&&pinMarker){
+  if(valid){
+   pinMarker.setLatLng([lat,lon]).addTo(pinMap);
+   if(!el('pin-map').hidden)pinMap.panTo([lat,lon],{animate:false});
+  }else pinMarker.remove();
+ }
+}
+function setDraft(result,origin='Local catalogue'){
+ cancelAnalysis();clearRecording();voice.stop();el('sample-audio').pause();
+ el('voice-ar').textContent='راجعي العرض قبل النشر';
+ el('voice-en').textContent='Select “Read my draft aloud” to review this offer.';
+ el('voice-indicator').textContent='';
+ el('voice-text').value='';
+ el('phone').value='';
+ if(origin==='Sample'){
+  el('visibility').value='sample';
+  el('visibility').dispatchEvent(new Event('change'));
+ }
+ inboxDraft=null;
+ drafting=result.items.length?result.items.map(x=>({...x,id:id()})):[{id:id(),en:'',ar:'',unit:'',qty:null,price:null}];
+ transcriptReview=result.unmatchedText||'';
+ el('shop').value=result.shop||'';
+ el('consent').checked=false;
+ el('place').value=result.place||'';
+ usePin(result.lat,result.lon,result.placeKey==='pin'?'Pin from the offer. Check the exact point.':result.verifiedPin?'Seller-supplied pickup pin.':'Suggested landmark. Check the exact pickup pin.');
+ el('draft-items').innerHTML=drafting.map((it,i)=>'<div class="draft-card"><h4>Product '+(i+1)+'</h4><div class="formgrid">'+
+  field('English name','en-'+i,it.en,'text','required maxlength="90"')+
+  field('Arabic name','ar-'+i,it.ar,'text','required maxlength="90" dir="auto" lang="ar"')+
+  field('Quantity available','qty-'+i,it.qty??'','number','required min="1" max="10000" step="1"')+
+  field('Price per unit (AED)','price-'+i,it.price??'','number','required min=".01" max="100000" step=".01"')+
+  field('Unit','unit-'+i,it.unit??'','text','required maxlength="24"')+
+  '</div><div class="meta" id="price-help-'+i+'"></div></div>').join('');
+ drafting.forEach((item,i)=>{
+  const help=el('price-help-'+i),price=el('price-'+i);
+  function priceNote(){
+   const qty=Number(el('qty-'+i).value);
+   const suggestion=item.key?catalog.suggestPrice(item.key,qty,el('unit-'+i).value.trim()):null;
+   if(price.value!==''){
+    help.textContent=item.price!=null&&Number(price.value)===item.price?'Price from the offer. Verify before publishing.':'Review this unit price before publishing.';
+   }else if(suggestion!=null){
+    const use=document.createElement('button');use.type='button';use.className='button small price-choice';
+    use.textContent='Use suggested AED '+suggestion;
+    use.onclick=()=>{price.value=suggestion;price.dispatchEvent(new Event('input',{bubbles:true}));price.focus();};
+    help.replaceChildren('Price missing. The catalogue suggests a price you can edit. ',use);
+   }else help.textContent='Enter the price for one unit in AED.';
+  }
+  for(const key of ['price','qty','unit'])el(key+'-'+i).addEventListener('input',priceNote);
+  priceNote();
+ });
+ el('draft-count').textContent=origin+' · '+drafting.length+(drafting.length===1?' item':' items');
+ el('voice-state').textContent=origin;
+ el('draft-empty').hidden=true;el('listing-form').hidden=false;el('studio-error').hidden=true;
+ el('draft-note').textContent=transcriptReview?'Check any wording the catalogue could not match — '+transcriptReview:'Your offer stays a draft until you publish it.';
+ draftSource=el('transcript').value.trim();voice.enable();reviewFields();checkSource();
+}
+el('see-draft').onclick=()=>{el('draft-wrap').focus({preventScroll:true});el('draft-wrap').scrollIntoView({block:'start'});};
+el('place').oninput=()=>{
+ const known=catalog.pickup(el('place').value);
+ usePin(known.lat,known.lon,known.placeKey==='pin'?'Pin from the offer.':'Suggested landmark. Check the exact pickup pin.');
+};
+for(const name of ['lat','lon'])el(name).addEventListener('input',()=>{
+ const lat=el('lat').valueAsNumber,lon=el('lon').valueAsNumber;
+ if(el('lat').validity.valid&&el('lon').validity.valid)usePin(lat,lon,'Manually entered pickup pin.');
+ else {pinMarker?.remove();el('pin-source').textContent='Check both coordinates or choose a point on the map.';}
+});
+el('listing-form').addEventListener('input',()=>{cancelAnalysis();reviewFields();});
+function parse(sample=false){
+ const transcript=el('transcript').value.trim();
+ if(!transcript){notice('Enter a transcript or play the example voice note.');return;}
+ const parsed=catalog.parse(transcript);
+ if(sample)parsed.shop='Mezaira’a family stall';
+ setDraft(parsed,sample?'Sample':'Local catalogue');
+ el('voice-state').textContent=sample?'Example transcript':'Local catalogue';
+ statusAI(sample?'Sample loaded. Check the bilingual listings.':parsed.items.length?'Local catalogue match. Review the filled fields.':'No catalogue match. Complete the form manually or use configured AI.');
+}
+el('simulate-note').onclick=()=>{
+ el('transcript').value=lang==='ar'?catalog.sampleAr:catalog.sampleEn;parse(true);
+ el('sample-audio').currentTime=0;el('sample-audio').play().catch(()=>{});
+};
+el('parse-note').onclick=()=>parse(false);
+el('manual').onclick=()=>{setDraft({items:[]},'Manual entry');statusAI('Enter the product and pickup details in the draft.');};
+let aiRecording=null,recordedAudio=null,previewURL='',aiAvailable=false,activeAnalysis=null;
+let recordingStart=false,recordingGeneration=0;
+const transcriptInput=el('transcript');
+function statusAI(message,error=false){
+ el('ai-status').textContent=message;el('ai-status').dataset.error=String(error);
+}
+function aiControls(){
+ checkSource();
+ const audio=!!recordedAudio, waiting=!!activeAnalysis, busy=!!aiRecording||recordingStart;
+ el('ai-tools').hidden=el('ai-analyze').hidden=!aiAvailable;
+ el('ai-clear').hidden=!audio;
+ el('ai-analyze').disabled=busy||waiting;
+ el('ai-record').disabled=recordingStart||waiting;
+ el('ai-audio').disabled=busy||waiting;
+ el('parse-note').disabled=busy||waiting||audio;
+ el('record-note').disabled=busy||waiting;
+ el('ai-analyze').textContent=waiting?'Analyzing…':audio?'Analyze recording with AI':'Analyze with AI';
+ el('parse-note').className=aiAvailable?'button soft':'button primary';
+ el('parse-note').textContent=aiAvailable?'Use local catalogue':'Build listing draft';
+}
+async function checkAI(){
+ const retry=el('ai-retry');
+ retry.disabled=true;
+ let server=false;
  try{
-  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-  const chunks=[],recorder=new MediaRecorder(stream);
-  aiRecording=recorder;recordedAudio=null;el('ai-audio').value='';
+  if(location.protocol!=='file:'){
+   const response=await fetch('/api/analyze',{cache:'no-store',signal:AbortSignal.timeout(5200)});
+   if(response.ok&&(response.headers.get('content-type')||'').includes('application/json')){
+    const data=await response.json();server=typeof data.available==='boolean';aiAvailable=data.available===true;
+   }
+  }
+ }catch{aiAvailable=false;}
+ retry.disabled=false;
+ el('ai-reconnect').hidden=aiAvailable||!server;
+ el('ai-mode').className='chip '+(aiAvailable?'green':'gold');
+ el('ai-mode').textContent=aiAvailable?'AI configured':'Local catalogue';
+ if(!aiAvailable){
+  statusAI(server?'AI is off on this server. Use the local catalogue or configure the server key.':'Local demo. Try the sample or type a familiar product. AI and audio uploads require the Qafilah server.');
+ }else statusAI('Choose AI for a new offer or match familiar products locally.');
+ aiControls();
+}
+el('ai-retry').onclick=checkAI;
+function cancelAnalysis(){
+ if(activeAnalysis){activeAnalysis.abort();activeAnalysis=null;statusAI('Analysis cancelled. Your latest changes are intact.');aiControls();}
+}
+function clearRecording(){
+ recordingGeneration++;
+ if(aiRecording){
+  if(aiRecording.state!=='inactive')aiRecording.stop();
+  aiRecording.stream.getTracks().forEach(t=>t.stop());aiRecording=null;
+ }
+ recordingStart=false;el('ai-record').textContent='Record voice for AI';
+ recordedAudio=null;el('ai-audio').value='';
+ const preview=el('ai-preview');
+ if(previewURL){preview.pause();preview.removeAttribute('src');preview.load();URL.revokeObjectURL(previewURL);previewURL='';}
+ preview.hidden=true;aiControls();
+}
+function chooseRecording(blob){
+ if(!blob?.size||blob.size>12*1024*1024){
+  clearRecording();statusAI('Select a non-empty recording up to 12 MB.',true);return;
+ }
+ recordedAudio=blob;previewURL=URL.createObjectURL(blob);
+ el('ai-preview').src=previewURL;el('ai-preview').hidden=false;
+ statusAI('Recording selected. Listen to it or remove it to use the text instead.');aiControls();
+}
+el('ai-audio').onchange=()=>{
+ const file=el('ai-audio').files[0];
+ if(file){clearRecording();chooseRecording(file);}
+};
+el('ai-clear').onclick=()=>{cancelAnalysis();clearRecording();statusAI('Recording removed. You can analyze the text now.');};
+transcriptInput.addEventListener('input',()=>{
+ cancelAnalysis();checkSource();
+ if(recordedAudio){clearRecording();statusAI('Recording removed. Your edited text will be used.');}
+ else if(aiAvailable)statusAI('Choose AI or the local catalogue to update your draft.');
+});
+el('ai-record').onclick=async()=>{
+ if(aiRecording){if(aiRecording.state==='recording')aiRecording.stop();return;}
+ if(!aiAvailable||recordingStart||activeAnalysis)return;
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){statusAI('Upload a recording or type the offer on this browser.');return;}
+ clearRecording();const generation=recordingGeneration;
+ recordingStart=true;aiControls();let stream;
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  if(generation!==recordingGeneration){stream.getTracks().forEach(t=>t.stop());return;}
+  const chunks=[],recorder=new MediaRecorder(stream);aiRecording=recorder;
   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
-  recorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());aiRecording=null;el('ai-record').textContent='Record voice for AI';recordedAudio=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});el('ai-status').textContent='Recording ready. Select Analyze with AI to build the draft.';};
-  recorder.start();el('ai-record').textContent='Stop recording';el('ai-status').textContent='Recording your offer…';
- }catch{el('ai-status').textContent='Microphone unavailable. Upload a voice note or type an offer.';}
+  recorder.onerror=()=>{clearRecording();statusAI('The recording failed. Try uploading a voice note.',true);};
+  recorder.onstop=()=>{
+   stream.getTracks().forEach(t=>t.stop());
+   if(generation!==recordingGeneration)return;
+   aiRecording=null;el('ai-record').textContent='Record voice for AI';
+   chooseRecording(new Blob(chunks,{type:recorder.mimeType||'audio/webm'}));
+  };
+  el('sample-audio').pause();voice.stop();
+  recorder.start();el('ai-record').textContent='Stop recording';statusAI('Recording your offer…');
+ }catch{
+  stream?.getTracks().forEach(t=>t.stop());aiRecording=null;
+  statusAI('Microphone unavailable. Upload a voice note or type an offer.',true);
+ }finally{if(generation===recordingGeneration){recordingStart=false;aiControls();}}
 };
 el('ai-analyze').onclick=async()=>{
- const button=el('ai-analyze'),audio=el('ai-audio').files[0]||recordedAudio,transcript=el('transcript').value.trim();
- if(!audio&&!transcript){el('ai-status').textContent='Record or upload a voice note, or type an offer first.';return;}
- if(audio?.size>12*1024*1024){el('ai-status').textContent='Choose a recording under 12 MB.';return;}
- button.disabled=true;el('ai-status').textContent='AI is transcribing and building the listing…';
+ if(!aiAvailable||aiRecording||recordingStart||activeAnalysis)return;
+ const audio=recordedAudio,transcript=transcriptInput.value.trim();
+ if(!audio&&!transcript){statusAI('Record, upload or type an offer first.',true);transcriptInput.focus();return;}
+ const request=new AbortController();activeAnalysis=request;aiControls();
+ const timeout=setTimeout(()=>request.abort(),85000);
+ statusAI(audio?'Transcribing your recording and preparing a draft…':'Preparing a bilingual draft…');
+ el('sample-audio').pause();voice.stop();
  try{
-  const form=new FormData();if(audio)form.set('audio',audio,'seller-note.'+(audio.name?.split('.').pop()||'webm'));else form.set('transcript',transcript);
-  const response=await fetch('/api/analyze',{method:'POST',body:form,signal:AbortSignal.timeout(80000)});
-  const data=await response.json().catch(()=>({error:'AI analysis needs the Qafilah server and its OpenAI API key.'}));if(!response.ok)throw Error(data.error||'AI analysis is unavailable.');
-  const location=data.draft.place?catalog.parse(data.draft.place):{place:'',lat:null,lon:null};
-  setDraft({...location,place:data.draft.place||'',items:data.draft.items,unmatchedText:''});
-  el('transcript').value=data.transcript;el('voice-state').textContent='AI draft ready';
-  el('ai-status').textContent='AI draft ready. Check every product, price, quantity and pickup pin before publishing.';
-  if(data.draft.items.length)voice.speak();
- }catch(error){el('ai-status').textContent=error.name==='TimeoutError'?'AI took too long. Try again.':error.message;}
- finally{button.disabled=false;}
+  const form=new FormData();
+  if(audio)form.set('audio',audio,'seller-note.'+(audio.name?.split('.').pop()||'webm'));
+  else form.set('transcript',transcript);
+  const response=await fetch('/api/analyze',{method:'POST',body:form,signal:request.signal});
+  const data=await response.json().catch(()=>null);
+  if(activeAnalysis!==request)return;
+  if(!response.ok||!data?.draft?.items?.length||typeof data.transcript!=='string'){
+   if(data?.transcript&&audio){transcriptInput.value=data.transcript;clearRecording();}
+   statusAI(data?.error||'No complete AI draft returned. Try the local catalogue.',true);
+   if([401,403,404,503].includes(response.status))el('ai-reconnect').hidden=false;
+   return;
+  }
+  activeAnalysis=null;
+  const draft=catalog.fromAnalysis(data.transcript,data.draft);
+  transcriptInput.value=data.transcript;
+  setDraft(draft,'AI draft');
+  el('voice-state').textContent='AI draft ready';
+  statusAI('Review the draft. You can edit all products and the pickup pin.');
+  voice.speak();
+ }catch(error){
+  if(activeAnalysis===request)statusAI(request.signal.aborted?'AI timed out. Retry or use the local catalogue.':'Could not reach the AI service. Retry or use the local catalogue.',true);
+ }finally{
+  clearTimeout(timeout);if(activeAnalysis===request)activeAnalysis=null;aiControls();
+ }
 };
+window.addEventListener('pagehide',()=>{cancelAnalysis();clearRecording();});
+checkAI();
 el('record-note').onclick=()=>{
  if(recognition){recognition.stop();return;}const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){notice('This browser has no speech recognition. Type a transcript or play the sample.');el('transcript').focus();return;}
  const r=new SR();r.lang=lang==='ar'?'ar-AE':'en-US';r.interimResults=false;r.continuous=false;recognition=r;el('voice-state').textContent='Listening…';el('record-note').innerHTML=icon('mic')+'Stop recording';
@@ -162,12 +396,26 @@ el('record-note').onclick=()=>{
  r.onend=()=>{recognition=null;el('record-note').innerHTML=icon('mic')+'Use microphone';if(el('voice-state').textContent==='Listening…')el('voice-state').textContent='Recording ended';};
  try{r.start();}catch{recognition=null;el('record-note').innerHTML=icon('mic')+'Use microphone';el('voice-state').textContent='Microphone unavailable';notice('Microphone access is unavailable.');}
 };
-el('set-pin').onclick=()=>{const container=el('pin-map');container.hidden=!container.hidden;if(container.hidden)return;const pos=[Number(el('lat').value)||23.1445,Number(el('lon').value)||53.77694];if(!pinMap){pinMap=L.map(container,{scrollWheelZoom:false});LiwaMap.add(pinMap,{theme:'sand',route:true});pinMarker=L.circleMarker(pos,{radius:7,weight:2,color:'#fff',fillColor:'#21644a',fillOpacity:1}).addTo(pinMap);pinMap.on('click',e=>{el('lat').value=e.latlng.lat.toFixed(5);el('lon').value=e.latlng.lng.toFixed(5);pinMarker.setLatLng(e.latlng);});}pinMap.setView(pos,12);setTimeout(()=>pinMap.invalidateSize(),30);};
-el('visibility').onchange=()=>{const live=el('visibility').value==='shared';el('phone-field').hidden=el('consent-field').hidden=!live;el('phone').required=el('consent').required=live;};
+el('set-pin').onclick=()=>{
+ const container=el('pin-map');container.hidden=!container.hidden;if(container.hidden)return;
+ const lat=el('lat').valueAsNumber,lon=el('lon').valueAsNumber;
+ const pinned=Number.isFinite(lat)&&Number.isFinite(lon)&&el('lat').validity.valid&&el('lon').validity.valid;
+ const pos=pinned?[lat,lon]:[23.1445,53.77694];
+ if(!pinMap){
+  pinMap=L.map(container,{scrollWheelZoom:false});LiwaMap.add(pinMap,{theme:'sand',route:true});
+  pinMarker=L.circleMarker(pos,{radius:7,weight:2,color:'#fff',fillColor:'#21644a',fillOpacity:1});
+  pinMap.on('click',e=>{
+   cancelAnalysis();usePin(+e.latlng.lat.toFixed(5),+e.latlng.lng.toFixed(5),'Pickup point chosen on the map.');reviewFields();
+  });
+ }
+ if(pinned)pinMarker.setLatLng(pos).addTo(pinMap);else pinMarker.remove();
+ pinMap.setView(pos,pinned?12:10);setTimeout(()=>pinMap.invalidateSize(),30);
+};
+el('visibility').onchange=()=>{const live=el('visibility').value==='shared';el('phone-field').hidden=el('consent-field').hidden=!live;el('phone').required=el('consent').required=live;reviewFields();};
 function studioError(message){el('studio-error').textContent=message;el('studio-error').hidden=false;}
 
 el('listing-form').onsubmit=async e=>{
- e.preventDefault();let live=el('visibility').value==='shared',btn=el('publish-listing');if(btn.disabled)return;el('studio-error').hidden=true;
+ e.preventDefault();if(!checkSource()){notice('Update the draft or keep the previous one before publishing.');return;}let live=el('visibility').value==='shared',btn=el('publish-listing');if(btn.disabled)return;el('studio-error').hidden=true;
  const shop=el('shop').value.trim(),place=el('place').value.trim(),lat=Number(el('lat').value),lon=Number(el('lon').value),phone=el('phone').value.replace(/[\s()+-]/g,'').replace(/^00/,'');
  if(live&&(!connected||!el('consent').checked||!/^[1-9]\d{7,14}$/.test(phone))){studioError(connected?'Enter your full international WhatsApp number and approve publication.':'Shared service is unavailable. Try again later or choose a browser demo.');return;}
  const items=drafting.map((d,i)=>({id:d.id,key:d.key,grower:!live?d.grower:undefined,shop,place,lat,lon,phone:live?phone:'',en:el('en-'+i).value.trim(),ar:el('ar-'+i).value.trim(),unit:el('unit-'+i).value.trim(),qty:+el('qty-'+i).value,price:+el('price-'+i).value,cents:Math.round(+el('price-'+i).value*100),mine:true,sample:!live}));
@@ -178,7 +426,7 @@ el('listing-form').onsubmit=async e=>{
    else{await send({action:'publish',listings:items,consent:true});}await sync();
   }
   else{local=loadDemo();const added=items.filter(x=>!local.listings.some(l=>l.id===x.id));const changed={...local,listings:[...added,...local.listings]};if(!save(localKey,changed))throw Error('Browser storage could not save this demo.');local=changed;}
-  selected=items[0].id;filter='all';el('filter').value='all';el('listing-form').hidden=true;el('draft-empty').hidden=false;el('draft-count').textContent='Draft';el('sample-audio').pause();go('market');notice(live?'Published to the shared market. Visitors can see your listings.':'Saved to this browser only. Other visitors cannot see your demo listings.');
+  selected=items[0].id;filter='all';el('filter').value='all';el('listing-form').hidden=true;el('draft-empty').hidden=false;el('draft-count').textContent='Draft';checkSource();el('see-draft').hidden=true;el('sample-audio').pause();go('market');notice(live?'Published to the shared market. Visitors can see your listings.':'Saved to this browser only. Other visitors cannot see your demo listings.');
  }catch(err){studioError(err.message);}finally{btn.disabled=false;}
 };
 function openOrder(){
@@ -214,14 +462,14 @@ el('hero-action').onclick=()=>go(pageText[page][5]);document.querySelectorAll('[
 window.addEventListener('qafilah:review',event=>{
  const d=event.detail, parsed=catalog.parse(d.transcript);el('transcript').value=d.transcript;
  const aiItems=d.draft?.items?.filter(x=>x&&typeof x.en==='string'&&typeof x.ar==='string').slice(0,8);
- if(aiItems?.length){parsed.items=aiItems.map(x=>({en:x.en,ar:x.ar,unit:x.unit||'piece',qty:x.qty,price:x.price,suggested:null}));if(!parsed.place&&d.draft?.place)parsed.place=d.draft.place;}
+ if(aiItems?.length){parsed.items=aiItems.map(x=>({en:x.en,ar:x.ar,unit:x.unit||'',qty:x.qty,price:x.price,suggested:null}));if(!parsed.place&&d.draft?.place)parsed.place=d.draft.place;}
  if(d.review?.state==='closed'){inboxDraft=null;el('listing-form').hidden=true;el('draft-empty').hidden=false;notice('This draft was closed. Open the latest WhatsApp review link.');return;}
  if(d.review?.state==='published'){inboxReceipt=d.privateToken;inboxDraft=null;mode='shared';go('ledger');sync();notice('Your offer is published. This private link can manage its pickups.');return;}
  if(d.review){parsed.lat=d.review.lat;parsed.lon=d.review.lon;if(d.draft?.place)parsed.place=d.draft.place;}
- setDraft(parsed);if(d.review&&d.privateToken){inboxDraft={token:d.privateToken,version:d.review.version};el('consent').checked=false;}
+ parsed.shop=d.draft?.shop||parsed.shop;parsed.verifiedPin=!!d.review;setDraft(parsed,'WhatsApp');if(d.review&&d.privateToken){inboxDraft={token:d.privateToken,version:d.review.version};el('consent').checked=false;}
  el('phone').value=d.phone||'';el('visibility').value='shared';el('visibility').dispatchEvent(new Event('change'));el('voice-state').textContent='WhatsApp draft received';
 });
-const voice=QafilahVoice({setDraft,getItems:()=>el('listing-form').hidden?[]:drafting.map((d,i)=>({en:el('en-'+i).value,ar:el('ar-'+i).value,qty:+el('qty-'+i).value,price:+el('price-'+i).value,unit:el('unit-'+i).value}))});
+const voice=QafilahVoice({setDraft,getItems:()=>el('listing-form').hidden?[]:drafting.map((d,i)=>({en:el('en-'+i).value,ar:el('ar-'+i).value,qty:el('qty-'+i).value?Number(el('qty-'+i).value):null,price:el('price-'+i).value?Number(el('price-'+i).value):null,unit:el('unit-'+i).value}))});
 const community=QafilahCommunity({headers:apiHeaders,online:()=>connected});
 window.addEventListener('pagehide',()=>voice.stop());
 dec();setStatus();display(location.hash.slice(1));sync();if(location.protocol!=='file:'){let lastUpdate=Date.now();setInterval(()=>{const delay=connected&&(page==='ledger'||page==='community')?3500:15000;if(!document.hidden&&Date.now()-lastUpdate>=delay){lastUpdate=Date.now();sync();}},1000);window.addEventListener('focus',()=>{if(!document.hidden)sync();});}
