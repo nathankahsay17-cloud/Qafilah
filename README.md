@@ -1,5 +1,9 @@
 # Qafilah · قافلة
 
+**[Open the interactive Qafilah demo](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/index.html#studio)** · [Run it locally](#run-qafilah)
+
+On a phone, tablet or computer, use a current browser. If the preview host shows a notice, choose **Open the page**. This third-party preview runs the public files from GitHub. Use sample data only.
+
 [![Watch the Qafilah walkthrough](readme-video.jpg)](public/pilot/media/demo.mp4?raw=true)
 
 **[▶ Watch video · Full project walkthrough](public/pilot/media/demo.mp4?raw=true)** · Team Wasl · Tatweer Community
@@ -23,15 +27,22 @@ The included seller and story are examples. Listings and orders in browser demo 
 
 ## Run Qafilah
 
-Use Node.js 22.13 or later. The pilot runs with Node’s built-in modules. Open a terminal in the repository root, where `package.json` is located.
+**Browser demo.** Open the interactive demo above, or choose **Code → Download ZIP** on GitHub, extract the entire ZIP and open `public/pilot/index.html` on your computer. Select **Vendor studio → Simulate vendor voice note**. No installation or key is required. Sample audio, typed offers, the local catalogue, map and demo orders work in this mode. Data stays in this browser. Use the same browser and address throughout a demo.
 
-| Mode | How to start | What works |
+**Shared market and live AI.** Install Node.js 22.13 or newer with npm. Open a terminal in the extracted folder containing `package.json`. Run `node --version` to check the version. The server uses built-in modules, so you can skip `npm install`. Choose one startup command.
+
+| What you want to run | Windows PowerShell or Command Prompt | macOS or Linux terminal |
 | --- | --- | --- |
-| Browser demo | Open [public/pilot/index.html](public/pilot/index.html) locally | Try sample recordings, match text from the local catalogue and create listings stored in this browser. |
-| Shared market | `npm start` | The local Node server adds shared listings, pre-orders and SQLite storage. Choose **Shared market listing** and explicitly approve your business contact and location to publish to that server. |
-| AI-assisted market | `npm run start:ai` | Enter an API key at the hidden terminal prompt. This also starts the shared market. |
+| Shared market with SQLite | `npm.cmd start` | `npm start` |
+| Shared market with OpenAI analysis | `npm.cmd run start:ai` | `npm run start:ai` |
+| Automated tests only | `npm.cmd test` | `npm test` |
 
-After starting the server, open [Vendor studio](http://127.0.0.1:4174/pilot/index.html#studio). Stop the server with **Control + C** before changing modes.
+1. For AI mode, enter your own OpenAI API key at the hidden terminal prompt and press Enter. The key will not appear on screen. Never enter it into a public preview.
+2. Keep the server running and open [Vendor studio](http://127.0.0.1:4174/pilot/index.html#studio) on the same computer. The local server address works on that computer only.
+3. To demonstrate a shared listing, choose **Shared market listing**, review the business contact and pickup pin, and give consent. Open [Route market](http://127.0.0.1:4174/pilot/index.html#market) in a second browser on the same computer to try the buyer view. Use test details.
+4. Press **Ctrl+C** to stop the server before switching modes. If the browser blocks the microphone, use a typed offer, the sample recording or an audio upload in AI mode.
+
+**Scan a grower label.** In **Community pilots**, use **Open grower story** to see the current example on this device. For a second phone, the default sample QR needs internet and opens the public example with its own sample stock. It cannot transfer local orders. If an earlier label opens an old address, open **Printed label address → Use site address** on the device that creates the code and scan the new label. To print a label for a hosted pilot, enter the full reachable pilot URL under **Printed label address → Apply address**. A shared grower recording requires the same published server as the market.
 
 ## Try the autofill
 
@@ -49,7 +60,7 @@ Paste either offer into **Offer or transcript**.
 
 ## Configure live AI
 
-Get a key from the [OpenAI developer dashboard](https://platform.openai.com/api-keys). API requests can incur charges. Use the hidden prompt above for a local session. To replace the key, stop the server and run the same command again. If the shell already defines `OPENAI_API_KEY`, the server uses that value. Run `unset OPENAI_API_KEY` first to return to the prompt on macOS.
+Get a key from the [OpenAI developer dashboard](https://platform.openai.com/api-keys). API requests can incur charges. Use the hidden prompt above for a local session. To replace the key, stop the server and run the same command again. If the shell already defines `OPENAI_API_KEY`, the server uses that value. To return to the prompt in this terminal, run `unset OPENAI_API_KEY` on macOS or Linux, `Remove-Item Env:OPENAI_API_KEY -ErrorAction SilentlyContinue` in Windows PowerShell, or `set OPENAI_API_KEY=` in Command Prompt.
 
 On a hosted Node server, set `OPENAI_API_KEY` as a private environment variable, set `PUBLIC_ORIGIN` to its HTTPS origin and restart the service. Keep keys out of GitHub and the browser. Use persistent storage for `QAFILAH_DB`. Restrict access and set usage limits before exposing a paid endpoint to public traffic.
 
@@ -59,7 +70,9 @@ The browser demo works without a key. A static GitHub Pages deployment cannot ru
 
 ## Automated checks
 
-Run `npm test` from the project root. The tests use fixtures for OpenAI and WhatsApp and temporary databases for market operations. They make no paid calls. A successful test run does not establish provider access or field-trial results.
+Run `npm test` on macOS or Linux, or `npm.cmd test` on Windows, from the project root. The tests use fixtures for OpenAI and WhatsApp and temporary databases for market operations. They make no paid calls. A successful test run does not establish provider access or field-trial results.
+
+**Optional desktop check on GitHub.** A maintainer can choose **Actions → Desktop compatibility → Run workflow** on the default branch. This runs the tests, starts the local server and checks the dashboard and video on Windows, macOS and Ubuntu. It runs only when requested. It does not contact a paid provider, deploy the site or test physical phones.
 
 ## WhatsApp voice-note integration
 
