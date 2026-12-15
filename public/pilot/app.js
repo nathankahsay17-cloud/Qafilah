@@ -58,19 +58,38 @@ function matches(l){const x=distanceAhead(l);return (!gps||gps.offRouteKm<=3)&&x
 function nextStops(){return allListings().filter(matches).sort((a,b)=>distanceAhead(a)-distanceAhead(b));}
 function showRoute(){
  if(map)return;map=L.map('market-map',{scrollWheelZoom:false,minZoom:6,maxZoom:16});LiwaMap.add(map,{theme:'sand',route:true});layers=L.layerGroup().addTo(map);fitRoute();
+ map.on('zoomend',()=>{if(page==='market')drawMap(displayList());});
 }
 function fitRoute(){map?.fitBounds(L.latLngBounds(LiwaMap.route),{padding:[26,24],maxZoom:12});}
 function pick(v,fly=false){selected=v;drawMarket();const l=current();if(l&&fly&&map){map.panTo([l.lat,l.lon]);}}
 function drawMap(list){
- showRoute();layers.clearLayers();const groups=new Map();
- list.filter(l=>l.stock>0).forEach(l=>{const groupKey=l.lat.toFixed(5)+','+l.lon.toFixed(5);const group=groups.get(groupKey)||[];group.push(l);groups.set(groupKey,group);});
- for(const group of groups.values()){
-  const l=group[0], active=group.some(item=>item.id===selected);
-  const m=L.marker([l.lat,l.lon],{title:l.shop,icon:L.divIcon({className:'stall-pin'+(active?' sel':''),iconSize:[24,24],iconAnchor:[12,12],html:group.length>1?String(group.length):'•'})}).addTo(layers);
-  const box=document.createElement('div');for(const item of group){const b=document.createElement('button');b.type='button';b.className='button small';b.textContent=item.en+' · AED '+amount(item.price);b.addEventListener('click',()=>{map.closePopup();pick(item.id);});box.append(b);}m.bindPopup(box);m.bindTooltip(l.shop);
-  m.on('click',()=>{selected=l.id;drawStalls();drawDetail();});
+ showRoute();layers.clearLayers();
+ // A 24 px marker can cover a different seller at the route's overview zoom.
+ const groups=[];
+ for(const item of list){
+  if(item.stock<=0)continue;
+  const point=map.latLngToLayerPoint([item.lat,item.lon]);
+  const near=groups.find(g=>Math.abs(g.point.x-point.x)<27&&Math.abs(g.point.y-point.y)<27);
+  if(near)near.items.push(item);
+  else groups.push({point,items:[item]});
  }
- if(dot)dot.remove();const pt=gps?[gps.lat,gps.lon]:LiwaMap.pointAt(fraction);dot=L.marker(pt,{title:gps?'Your approximate position':'Simulated route position',icon:L.divIcon({className:'trip-pin',iconSize:[15,15],iconAnchor:[7,7]})}).addTo(map);
+ for(const {items:group} of groups){
+  const l=group[0],active=group.some(item=>item.id===selected);
+  const label=group.length>1?group.length+' offers · '+[...new Set(group.map(x=>x.shop))].join(', '):l.shop;
+  const m=L.marker([l.lat,l.lon],{title:label,icon:L.divIcon({className:'stall-pin'+(active?' sel':''),iconSize:[24,24],iconAnchor:[12,12],html:group.length>1?String(group.length):'•'})}).addTo(layers);
+  const box=document.createElement('div');
+  Object.assign(box.style,{display:'grid',gap:'6px',maxHeight:'185px',overflowY:'auto'});
+  for(const item of group){
+   const b=document.createElement('button');b.type='button';b.className='button small';
+   b.textContent=(group.length>1?item.shop+' · ':'')+item.en+' · AED '+amount(item.price)+' · '+item.stock+' left';
+   Object.assign(b.style,{whiteSpace:'normal',overflowWrap:'anywhere',height:'auto',minHeight:'40px',maxWidth:'min(245px, 56vw)'});
+   b.addEventListener('click',()=>{map.closePopup();pick(item.id);});
+   box.append(b);
+  }
+  m.bindPopup(box,{maxWidth:252});m.bindTooltip(esc(label));
+  if(group.length===1)m.on('click',()=>{selected=l.id;drawStalls();drawDetail();});
+ }
+ if(dot)dot.remove();const pt=gps?[gps.lat,gps.lon]:LiwaMap.pointAt(fraction);dot=L.marker(pt,{interactive:false,keyboard:false,zIndexOffset:-600,title:gps?'Your approximate position':'Simulated route position',icon:L.divIcon({className:'trip-pin',iconSize:[15,15],iconAnchor:[7,7]})}).addTo(map);
 }
 function displayList(){let list=allListings();if(filter==='ahead')return nextStops();if(filter==='saved')list=list.filter(l=>saved.includes(l.id));if(filter==='mine')list=list.filter(l=>l.mine);return list;}
 function itemIcon(l){return /coffee|قهوة/.test(l.en.toLowerCase()+' '+l.ar)?'coffee':/basket|craft/.test(l.en.toLowerCase())?'basket':'palm';}
@@ -78,7 +97,7 @@ function drawStalls(){const list=displayList();el('count').textContent=list.leng
 function drawDetail(){
  const l=current();if(!l){el('detail').innerHTML='<p class="empty">Select an available listing.</p>';return;}
  const dirs='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(l.lat+','+l.lon);
- el('detail').innerHTML='<div class="detail-card">'+(l.key==='khalas'?'<img src="media/dates.webp" alt="Sample box of Khalas dates">':'<span class="sym gold">'+icon(itemIcon(l))+'</span>')+'<div><div class="kicker">'+(l.sample?'Demo stall':'Market stall')+'</div><h3>'+esc(l.shop)+'</h3><p>'+esc(l.en)+' <span class="detail-ar" lang="ar">· '+esc(l.ar)+'</span></p></div><div class="price">AED '+amount(l.price)+'<br><small class="hint">per '+esc(l.unit)+'</small></div></div><div class="line"></div><p class="description">'+icon('pin')+' '+esc(l.place)+' · '+esc(l.lat.toFixed(5))+', '+esc(l.lon.toFixed(5))+' · '+esc(l.stock)+' available</p><div class="detail-actions"><button class="button primary" type="button" data-order="1" '+(!l.stock?'disabled':'')+'>'+icon('wa')+'WhatsApp pre-order</button><a class="button" href="'+dirs+'" rel="noreferrer" target="_blank">'+icon('compass')+'Directions</a><button class="button small" type="button" data-save="1">'+(saved.includes(l.id)?'Saved for later':'Save for later')+'</button></div>';
+ el('detail').innerHTML='<div class="detail-card">'+(l.key==='khalas'?'<img src="media/dates.webp" alt="Sample box of Khalas dates">':'<span class="sym gold">'+icon(itemIcon(l))+'</span>')+'<div><div class="kicker">'+(l.sample?(l.mine?'Demo · This browser only':'Demo stall'):'Shared market · Visible to visitors')+'</div><h3>'+esc(l.shop)+'</h3><p>'+esc(l.en)+' <span class="detail-ar" lang="ar">· '+esc(l.ar)+'</span></p></div><div class="price">AED '+amount(l.price)+'<br><small class="hint">per '+esc(l.unit)+'</small></div></div><div class="line"></div><p class="description">'+icon('pin')+' '+esc(l.place)+' · '+esc(l.lat.toFixed(5))+', '+esc(l.lon.toFixed(5))+' · '+esc(l.stock)+' available</p><div class="detail-actions"><button class="button primary" type="button" data-order="1" '+(!l.stock?'disabled':'')+'>'+icon('wa')+'WhatsApp pre-order</button><a class="button" href="'+dirs+'" rel="noreferrer" target="_blank">'+icon('compass')+'Directions</a><button class="button small" type="button" data-save="1">'+(saved.includes(l.id)?'Saved for later':'Save for later')+'</button></div>';
 }
 function drawMarket(){
  const list=allListings(), shared=remote.stats;el('metrics').innerHTML=metric('Market listings',list.filter(l=>l.stock>0).length,'',list.filter(l=>l.sample).length+' demo listings included','store')+metric('Upcoming stops',new Set(nextStops().map(x=>x.lat.toFixed(5)+','+x.lon.toFixed(5))).size,'','Along your selected route','route')+metric('Confirmed pickups',shared.sales,'','Shared market receipts','orders')+metric('Direct seller receipts',amount(shared.cents/100),'AED','Seller-confirmed payments','wallet');
@@ -159,7 +178,7 @@ el('listing-form').onsubmit=async e=>{
    else{await send({action:'publish',listings:items,consent:true});}await sync();
   }
   else{local=loadDemo();const added=items.filter(x=>!local.listings.some(l=>l.id===x.id));const changed={...local,listings:[...added,...local.listings]};if(!save(localKey,changed))throw Error('Browser storage could not save this demo.');local=changed;}
-  selected=items[0].id;filter='all';el('filter').value='all';el('listing-form').hidden=true;el('draft-empty').hidden=false;el('draft-count').textContent='Draft';el('sample-audio').pause();go('market');notice(items.length+' listing'+(items.length===1?'':'s')+' published to '+(live?'the shared market.':'the demo map.'));
+  selected=items[0].id;filter='all';el('filter').value='all';el('listing-form').hidden=true;el('draft-empty').hidden=false;el('draft-count').textContent='Draft';el('sample-audio').pause();go('market');notice(live?'Published to the shared market. Visitors can see your listings.':'Saved to this browser only. Other visitors cannot see your demo listings.');
  }catch(err){studioError(err.message);}finally{btn.disabled=false;}
 };
 function openOrder(){
