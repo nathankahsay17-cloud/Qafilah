@@ -2,6 +2,14 @@
 "use strict";
 const {el,esc,icon,dec,nav,metric,fact,field,load,save,notice,csv,id}=WaslUI;
 const catalog=QafilahCatalog;
+// Local files and static previews cannot serve the market and AI endpoints.
+const staticPreview=location.protocol==='file:'||/(^|\.)(github\.io|githack\.com)$/i.test(location.hostname);
+if(staticPreview){
+ const shared=el('visibility').querySelector('option[value="shared"]');
+ shared.disabled=true;shared.textContent='Shared market requires the server';
+ el('live-ledger').disabled=true;
+ el('live-ledger').title='Start the Qafilah server to view shared orders';
+}
 const sample=(code,shop,en,ar,unit,price,qty,f,key)=>{const [lat,lon]=LiwaMap.pointAt(f);return {id:code,shop,en,ar,unit,price,qty,lat,lon,place:f<.1?'Mezaira’a':f>.64?'Moreeb approach':'Liwa festival road',key,sample:true,mine:false,phone:''};};
 const seeds=[
  sample('example-1','Oasis date stall','Khalas dates','تمر خلاص','box',25,15,.065,'khalas'),
@@ -19,7 +27,7 @@ let local=loadDemo(),remote={listings:[],orders:[],stats:{sales:0,cents:0,househ
 let saved=load('qafilah-saved-v1',[]);if(!Array.isArray(saved))saved=[];
 let page='market', selected=seeds[0].id, lang='ar', map, layers, dot, watch=null, gps=null, fraction=0, filter='all', pinMap,pinMarker;
 let inboxDraft=null, inboxReceipt=null, inboxOrderIds=new Set();
-let drafting=[], transcriptReview='', mode='shared', orderItem=null, orderId=null, recognition=null;
+let drafting=[], transcriptReview='', mode=staticPreview?'demo':'shared', orderItem=null, orderId=null, recognition=null;
 const pageText={
  market:['Community market · Al Dhafra','Liwa route market','Discover family-run stalls, find a pickup along the route and keep buying after the festival.','Open vendor studio','mic','studio'],
  studio:['Community market · Seller workspace','Voice to storefront','Turn an Arabic or English voice note into bilingual listings at your pickup pin.','Explore the market','map','market'],
@@ -33,7 +41,7 @@ async function reviewRequest(token,action={}){
 }
 async function send(action){if(action.action==='confirm'&&inboxReceipt&&inboxOrderIds.has(action.id))return reviewRequest(inboxReceipt,{action:'confirm',id:action.id});const r=await fetch(api,{method:'POST',headers:apiHeaders(),body:JSON.stringify(action),signal:AbortSignal.timeout(10000)});const body=await r.json();if(!r.ok)throw Error(body.error||'The market could not save this change.');return body;}
 async function sync(){
- if(location.protocol==='file:'||pendingSync)return;pendingSync=true;
+ if(staticPreview||pendingSync)return;pendingSync=true;
  try{const r=await fetch(api,{cache:'no-store',headers:apiHeaders(),signal:AbortSignal.timeout(7000)});if(!r.ok)throw Error('offline');const d=await r.json();if(!Array.isArray(d.listings)||!Array.isArray(d.orders)||!d.stats)throw Error('offline');remote=d;connected=true;
   if(inboxReceipt){try{const scoped=await reviewRequest(inboxReceipt,{action:'orders'});inboxOrderIds=new Set(scoped.orders.map(o=>o.id));remote.orders=[...scoped.orders,...remote.orders.filter(o=>!inboxOrderIds.has(o.id))];}catch{inboxOrderIds.clear();}}
  }
@@ -277,7 +285,7 @@ async function checkAI(){
  retry.disabled=true;
  let server=false;
  try{
-  if(location.protocol!=='file:'){
+  if(!staticPreview){
    const response=await fetch('/api/analyze',{cache:'no-store',signal:AbortSignal.timeout(5200)});
    if(response.ok&&(response.headers.get('content-type')||'').includes('application/json')){
     const data=await response.json();server=typeof data.available==='boolean';aiAvailable=data.available===true;
@@ -425,7 +433,7 @@ el('listing-form').onsubmit=async e=>{
    if(inboxDraft){const done=await reviewRequest(inboxDraft.token,{action:'publish',version:inboxDraft.version,consent:true,listings:items});items.forEach((x,i)=>x.id=done.ids[i]);inboxReceipt=inboxDraft.token;inboxDraft=null;}
    else{await send({action:'publish',listings:items,consent:true});}await sync();
   }
-  else{local=loadDemo();const added=items.filter(x=>!local.listings.some(l=>l.id===x.id));const changed={...local,listings:[...added,...local.listings]};if(!save(localKey,changed))throw Error('Browser storage could not save this demo.');local=changed;}
+  else{mode='demo';local=loadDemo();const added=items.filter(x=>!local.listings.some(l=>l.id===x.id));const changed={...local,listings:[...added,...local.listings]};if(!save(localKey,changed))throw Error('Browser storage could not save this demo.');local=changed;}
   selected=items[0].id;filter='all';el('filter').value='all';el('listing-form').hidden=true;el('draft-empty').hidden=false;el('draft-count').textContent='Draft';checkSource();el('see-draft').hidden=true;el('sample-audio').pause();go('market');notice(live?'Published to the shared market. Visitors can see your listings.':'Saved to this browser only. Other visitors cannot see your demo listings.');
  }catch(err){studioError(err.message);}finally{btn.disabled=false;}
 };
@@ -472,5 +480,5 @@ window.addEventListener('qafilah:review',event=>{
 const voice=QafilahVoice({setDraft,getItems:()=>el('listing-form').hidden?[]:drafting.map((d,i)=>({en:el('en-'+i).value,ar:el('ar-'+i).value,qty:el('qty-'+i).value?Number(el('qty-'+i).value):null,price:el('price-'+i).value?Number(el('price-'+i).value):null,unit:el('unit-'+i).value}))});
 const community=QafilahCommunity({headers:apiHeaders,online:()=>connected});
 window.addEventListener('pagehide',()=>voice.stop());
-dec();setStatus();display(location.hash.slice(1));sync();if(location.protocol!=='file:'){let lastUpdate=Date.now();setInterval(()=>{const delay=connected&&(page==='ledger'||page==='community')?3500:15000;if(!document.hidden&&Date.now()-lastUpdate>=delay){lastUpdate=Date.now();sync();}},1000);window.addEventListener('focus',()=>{if(!document.hidden)sync();});}
+dec();setStatus();display(location.hash.slice(1));sync();if(!staticPreview){let lastUpdate=Date.now();setInterval(()=>{const delay=connected&&(page==='ledger'||page==='community')?3500:15000;if(!document.hidden&&Date.now()-lastUpdate>=delay){lastUpdate=Date.now();sync();}},1000);window.addEventListener('focus',()=>{if(!document.hidden)sync();});}
 })();

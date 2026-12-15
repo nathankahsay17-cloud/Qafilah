@@ -6,8 +6,9 @@ window.QafilahCommunity=function setupCommunity({headers,online}){
   function drawLabel(){
     el('story-qr').src=QafilahQR.toDataURL(url('mezairaa'));
     const base=QafilahQR.labelBase();el('qr-address').value=base;
-    if(location.protocol==='file:')el('label-host-hint').textContent='Offline preview. Open the story here, or set the printed label to the address where you publish the pilot.';
-    else if(['127.0.0.1','localhost','[::1]'].includes(new URL(base).hostname))el('label-host-hint').textContent='For a phone scan, use a public link or a Wi-Fi address reachable from the phone.';
+    if(['127.0.0.1','localhost','[::1]'].includes(new URL(base).hostname))el('label-host-hint').textContent='This address works on this device only. Use a published address to scan with a phone.';
+    else if((base.startsWith('https://raw.githack.com/')||base.startsWith('https://rawcdn.githack.com/')))el('label-host-hint').textContent='The sample QR opens the public grower story online. If a notice appears, choose “Open the page”. Orders on this device stay local.';
+    else if(location.protocol==='file:')el('label-host-hint').textContent='The printed label uses the saved website. A phone must be able to reach that address.';
     else el('label-host-hint').textContent='';
   }
   el('qr-apply').onclick=()=>{try{const raw=el('qr-address').value.trim();const u=new URL(raw);if(!['https:','http:'].includes(u.protocol)||u.username||u.password||u.search||u.hash)throw Error();const target=QafilahQR.storyURL('mezairaa',u.href);QafilahQR.toDataURL(target);localStorage.setItem('qafilah-label-address-v1',u.href);drawLabel();notice('Printed label address updated.');}catch{notice('Enter the full HTTP or HTTPS address of your pilot index.html.');}};

@@ -997,13 +997,19 @@
     }
     return url;
   }
-  function labelBase() {
+  // The public example gives a second device a reachable story even during a local demo.
+  const sampleBase = 'https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/index.html';
+  function labelBase(grower = "mezairaa") {
     try {
       const saved = localStorage.getItem('qafilah-label-address-v1');
       if (saved) return httpURL(saved).href;
     } catch {}
-    if (/^https?:$/.test(location.protocol)) return document.baseURI;
-    return 'https://nathankahsay17-cloud.github.io/Qafilah/public/pilot/index.html';
+    const here = new URL(document.baseURI);
+    const sample = grower === 'mezairaa';
+    const local = ['localhost','127.0.0.1','[::1]'].includes(here.hostname);
+    if (here.protocol === 'file:' || (sample && local)) return sampleBase;
+    here.hash = ''; here.search = '';
+    return here.href;
   }
   function storyURL(grower = "mezairaa", pageURL = document.baseURI) {
     const url = new URL("story.html", httpURL(pageURL));
