@@ -8,6 +8,7 @@
   },
   "scripts": {
     "start": "node server/local.mjs",
-    "test": "node --test tests/*.cjs tests/*.mjs"
+    "test": "node --test tests/*.cjs tests/*.mjs",
+    "start:ai": "node server/start-ai.mjs"
   }
 }

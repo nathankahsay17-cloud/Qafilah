@@ -6,7 +6,7 @@
 
 The film follows a Liwa date grower from a familiar WhatsApp voice note to a bilingual market listing, and a passing visitor from discovery to a paid AED 25 pickup. It also demonstrates spoken quantity corrections, QR grower labels, repeat orders and seller-confirmed receipts.
 
-Qafilah helps Al Dhafra families, home kitchens and local artisans reach visitors travelling along the Liwa festival route. Instead of requiring every seller to learn a new marketplace interface, the prototype demonstrates how Arabic or English voice notes can become reviewable bilingual offers. Visitors discover stalls along their journey, arrange pickups and reconnect with producers after the festival.
+Qafilah helps Al Dhafra families, home kitchens and local artisans reach visitors travelling along the Liwa festival route. Sellers can review bilingual offers created from Arabic or English voice notes. Visitors discover stalls along their journey, arrange pickups and reconnect with producers after the festival.
 
 ## Try the working prototype
 
@@ -23,34 +23,43 @@ The included seller and story are examples. Listings and orders in browser demo 
 
 ## Run Qafilah
 
-With Node.js 22.13 or later, open a terminal in this repository and run:
+Use Node.js 22.13 or later. The pilot runs with Node’s built-in modules. Open a terminal in the repository root, where `package.json` is located.
 
-```sh
-node server/local.mjs
-```
+| Mode | How to start | What works |
+| --- | --- | --- |
+| Browser demo | Open [public/pilot/index.html](public/pilot/index.html) locally | Try sample recordings, match text from the local catalogue and create listings stored in this browser. |
+| Shared market | `npm start` | The local Node server adds shared listings, pre-orders and SQLite storage. Choose **Shared market listing** and explicitly approve your business contact and location to publish to that server. |
+| AI-assisted market | `npm run start:ai` | Enter an API key at the hidden terminal prompt. This also starts the shared market. |
 
-Open **http://localhost:4174**. The Node.js server provides shared listings, orders and SQLite storage. The sample voice workflow works without an API key.
+After starting the server, open [Vendor studio](http://127.0.0.1:4174/pilot/index.html#studio). Stop the server with **Control + C** before changing modes.
 
-You can also preview the browser demonstration without the server:
+## Try the autofill
 
-```sh
-python3 -m http.server 4173
-```
+Paste either offer into **Offer or transcript**.
 
-Open **http://localhost:4173/public/pilot/**. This preview uses the included examples and stores demo changes in your browser.
+> Stall name: Oasis Farm. I have 12 boxes of Khalas dates for AED 25 each. Pickup in Mezaira’a.
 
-## Analyze a new offer with AI
+> اسم المتجر: بيت التمر، عندي ١٢ علبة تمر خلاص بسعر ٢٥ درهم. الاستلام في مزيرعة.
 
-In **Vendor studio**, a seller can type an offer, upload a voice note or select **Record voice for AI**. **Analyze with AI** sends it to the Qafilah server. The server transcribes a recording and drafts product names in Arabic and English, quantities, prices and a pickup place. The seller must check the draft and exact map pin before publishing.
+1. Select **Build listing draft** or **Use local catalogue** to try a familiar product without an AI request. **Simulate vendor voice note** uses a prerecorded sample with a matching transcript.
+2. With a configured server, select **Analyze with AI** for a typed offer. You can also record or upload a voice note up to 12 MB. Preview the selected recording before sending it. Changing the text removes the selected recording.
+3. Check both product names, quantity, selling unit, unit price, stall name and pickup location. A recognised landmark suggests a map pin. Use **Choose pin on map** to check or change it. A precise pin in the original offer takes priority over the landmark.
+4. Remove the price and run the example again. Select a highlighted field to jump to it. Enter a price or choose the optional catalogue suggestion. Missing prices stay blank until the seller chooses one.
+5. Select **Publish listing** after checking the details. Browser demo listings stay in the current browser. A prepared WhatsApp message still needs the buyer to send it.
 
-Create an API key in the [OpenAI developer dashboard](https://platform.openai.com/api-keys). Set it in the **server environment**, then start Qafilah:
+## Configure live AI
 
-```sh
-export OPENAI_API_KEY="your_api_key_here"
-node server/local.mjs
-```
+Get a key from the [OpenAI developer dashboard](https://platform.openai.com/api-keys). API requests can incur charges. Use the hidden prompt above for a local session. To replace the key, stop the server and run the same command again. If the shell already defines `OPENAI_API_KEY`, the server uses that value. Run `unset OPENAI_API_KEY` first to return to the prompt on macOS.
 
-For a hosted server, add `OPENAI_API_KEY` as a secret environment variable in the hosting dashboard and redeploy. Keep the key out of GitHub and browser code. The sample simulator remains available when no key is configured.
+On a hosted Node server, set `OPENAI_API_KEY` as a private environment variable, set `PUBLIC_ORIGIN` to its HTTPS origin and restart the service. Keep keys out of GitHub and the browser. Use persistent storage for `QAFILAH_DB`. Restrict access and set usage limits before exposing a paid endpoint to public traffic.
+
+**AI configured** means a key is present on the server. The first successful analysis confirms provider access. The browser requests only an availability flag from `GET /api/analyze`. An analysis sends the selected recording or text through `POST /api/analyze`. The server uses [file transcription](https://developers.openai.com/api/docs/guides/speech-to-text) for audio and [structured output](https://developers.openai.com/api/docs/guides/structured-outputs) for bilingual listings. The default models are `gpt-transcribe` and `gpt-6-luna`. Set `OPENAI_TRANSCRIPTION_MODEL` or `OPENAI_DRAFT_MODEL` to override them with compatible models available to the account.
+
+The browser demo works without a key. A static GitHub Pages deployment cannot run these server routes. The **Use microphone** option depends on browser speech recognition and may use the browser vendor’s speech service.
+
+## Automated checks
+
+Run `npm test` from the project root. The tests use fixtures for OpenAI and WhatsApp and temporary databases for market operations. They make no paid calls. A successful test run does not establish provider access or field-trial results.
 
 ## WhatsApp voice-note integration
 
@@ -95,5 +104,4 @@ We will then test reservation-led kitchen preparation and grower QR labels with 
 - `docs/` — audio scripts, WhatsApp review workflow and integration requirements.
 - `drizzle/` — SQL migration files for the documented shared-market architecture.
 - `server/` — Node.js services for the shared market, order confirmation, optional AI analysis and WhatsApp integration.
-
-Run `npm start` from the repository root for the shared market. Demo listings stay in the browser that created them. The automated test files referenced by `npm test` are absent from this snapshot.
+- `tests/` — local checks for listing extraction, the shared market, grower stories, receipt handling and the WhatsApp workflow.
