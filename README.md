@@ -4,18 +4,13 @@
 
 A grower in Liwa can turn an Arabic voice note into an offer that visitors can find on a map. Qafilah lets the seller correct the quantity, choose a pickup point and approve what goes public. The QR label on the box helps customers find the same grower again.
 
-### [▶ Watch the full walkthrough · 4:30](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/guide.html)
+### [▶ Watch the full walkthrough · 4:30](public/pilot/media/demo.mp4?raw=true)
 
-<a href="https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/guide.html"><img src="qafilah-play.png" width="100%" alt="Play the full Qafilah walkthrough with chapters and captions (4:30)"></a>
+<a href="public/pilot/media/demo.mp4?raw=true"><img src="qafilah-play.png" width="100%" alt="Play the full Qafilah walkthrough with chapters and captions (4:30)"></a>
 
-**[Try the demo in English](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/index.html?lang=en)** · **[جرّب النسخة العربية](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/index.html?lang=ar)** · [شاهد الشرح بالعربية](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/guide.html?lang=ar) · [Download the MP4](public/pilot/media/demo.mp4?raw=true)
-
-[0:54 AI listing and photo](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/guide.html?chapter=4) · [1:41 WhatsApp pickup pin](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/guide.html?chapter=6) · [2:02 Route map](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/guide.html?chapter=7) · [2:41 Shared stock](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/guide.html?chapter=9) · [3:31 The grower’s story](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/guide.html?chapter=12) · [4:07 Scan and reorder](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/guide.html?chapter=13)
+[Download the MP4](public/pilot/media/demo.mp4?raw=true)
 
 The film shows the working interface with sample offers, simulated AI results and a demonstration sale. The WhatsApp conversation is illustrated. The demo links above open a static copy of the `main` branch. For accounts and private integrations, run the server below.
-
-**[Start](#run-locally) · [Market walkthrough](#try-the-market) · [OpenAI](#connect-openai) · [Hosting](#host-the-server) · [WhatsApp](#connect-whatsapp-business) · [Seller commands](#sell-through-whatsapp) · [Troubleshooting](#troubleshooting)**
-
 ## Run locally
 
 1. Download the repository with **Code → Download ZIP**, then extract it. Install [Node.js 24](https://nodejs.org/en/download) on macOS, Windows or Linux.
