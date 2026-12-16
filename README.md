@@ -6,7 +6,7 @@ A grower in Liwa can turn an Arabic voice note into an offer that visitors can f
 
 ### [▶ Watch the full walkthrough · 4:30](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/guide.html)
 
-[![Play the Qafilah film with chapter navigation and captions](readme-video.jpg)](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/guide.html)
+<a href="https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/guide.html"><img src="qafilah-play.png" width="100%" alt="Play the full Qafilah walkthrough with chapters and captions (4:30)"></a>
 
 **[Try the demo in English](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/index.html?lang=en)** · **[جرّب النسخة العربية](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/index.html?lang=ar)** · [شاهد الشرح بالعربية](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/guide.html?lang=ar) · [Download the MP4](public/pilot/media/demo.mp4?raw=true)
 
