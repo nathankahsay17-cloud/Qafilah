@@ -1,6 +1,6 @@
 {
   "name": "qafilah-liwa-market",
-  "version": "1.0.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,6 +9,7 @@
   "scripts": {
     "start": "node server/local.mjs",
     "test": "node --test tests/*.cjs tests/*.mjs",
-    "start:ai": "node server/start-ai.mjs"
+    "start:ai": "node server/start-ai.mjs",
+    "check:media": "node server/restore.mjs --verify-assets"
   }
 }

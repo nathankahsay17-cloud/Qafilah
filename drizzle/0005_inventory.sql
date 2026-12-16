@@ -1,0 +1,7 @@
+ALTER TABLE q_listings ADD COLUMN paused INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE q_listings ADD COLUMN about_en TEXT DEFAULT '';
+ALTER TABLE q_listings ADD COLUMN about_ar TEXT DEFAULT '';
+ALTER TABLE q_listings ADD COLUMN category TEXT DEFAULT '';
+CREATE TABLE q_photos(listing TEXT PRIMARY KEY REFERENCES q_listings(id), jpeg TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS q_hold ON q_orders(listing,status,at);
+CREATE TABLE q_inbox_photos(mid TEXT PRIMARY KEY REFERENCES q_drafts(mid) ON DELETE CASCADE,jpeg TEXT NOT NULL);

@@ -1,0 +1,25 @@
+.top-inner{gap:clamp(12px,2vw,30px)}.top-inner nav{gap:clamp(13px,1.45vw,23px)}.top-side{gap:8px;flex-shrink:0}
+#account-open{white-space:nowrap;max-width:130px;overflow:hidden;display:block;text-overflow:ellipsis;background:var(--deep);color:white;border:0;font-size:14px;border-radius:10px;padding:10px 15px;font-weight:650}
+#account-open:hover,.fresh button.solid:hover{background:var(--green)}
+#account-panel{position:fixed;padding:0;margin:auto;border:none;border-radius:21px;width:min(490px,94vw);max-height:91dvh;box-shadow:0 24px 110px #052d3044;color:var(--ink);overflow:auto;background:white}
+#account-panel::backdrop{background:#0d2c27a6;backdrop-filter:blur(4px)}
+#account-panel .rim{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:12px 22px;position:sticky;z-index:2;top:0;background:#fff}
+#account-panel .rim button{font-size:24px;line-height:1;border:0;background:transparent}#portal-body{padding:24px;display:grid;gap:16px}
+.fresh,.fresh *{min-width:0}.fresh{overflow-wrap:anywhere}.fresh p,.fresh small{line-height:1.55;font-size:.91rem;color:var(--sub)}.fresh h2,.fresh h3{line-height:1.24}
+.fresh .cols,.fresh .tiles{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}.fresh .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fresh .flow{display:grid;gap:14px;align-content:start}.fresh .rowx{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.fresh .apart{justify-content:space-between}
+.fresh .soft{background:var(--wash);border-radius:14px;padding:16px}.fresh .tagline{font-size:.71rem;text-transform:uppercase;letter-spacing:.115em;font-weight:750;color:var(--green)}
+.fresh label{font-size:.86rem;line-height:1.4;color:var(--sub);font-weight:600;display:grid;gap:6px}
+.fresh label:has(input[type=checkbox]){display:flex;align-items:center;gap:9px}.fresh input[type=checkbox]{accent-color:var(--green);width:18px;height:18px;flex-shrink:0}
+.fresh input:not([type=checkbox],[type=range]),.fresh select,.fresh textarea{display:block;border:1px solid #bfcfc6;background:white;color:var(--ink);border-radius:10px;width:100%;padding:11px 10px;font-size:16px;font-weight:450}
+.fresh input[type=range]{width:100%;accent-color:var(--green)}.fresh .btn,.fresh .solid,.fresh .plain{border-radius:10px;font-size:.88rem;font-weight:650;line-height:1.4;padding:10px 14px;border:1px solid #c7d7ce;color:var(--green);background:white;white-space:normal;text-decoration:none;display:inline-block;text-align:center}
+.fresh .solid{background:var(--deep);color:white;border-color:transparent}.fresh .plain{background:transparent;border:0;padding:5px}.fresh .btn:hover{background:var(--wash)}.fresh .warn{color:#9b391b}
+.fresh details{border-top:1px solid var(--line);padding-top:13px}.fresh summary{font-size:.92rem;font-weight:650;color:var(--green);line-height:1.65}.fresh details[open]>summary{margin-bottom:12px}
+.fresh code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;background:#edf2ec;color:#153e35;padding:12px;border-radius:9px;direction:ltr;text-align:left;font-size:.86rem}
+#portal-msg:empty{display:none}#portal-msg{position:sticky;bottom:0;z-index:2;padding:13px 24px;font-weight:600;background:#eff5e4;color:var(--deep);font-size:.9rem;border-top:1px solid var(--line)}#portal-msg.bad{background:#ffefe5;color:#9b391b}
+.fresh .pickfile{position:relative;display:inline-block;overflow:hidden}.fresh .pickfile input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;height:100%}.fresh .pickfile:focus-within{outline:3px solid var(--gold)}
+@media(max-width:1320px){.top-side #status{display:none}}
+@media(max-width:1170px){.top-inner{display:flex;flex-wrap:wrap;min-height:0;row-gap:0;padding-top:10px}.top-inner .top-side{margin-inline-start:auto}.top-inner nav{order:3;width:100%;height:48px;overflow-x:auto;gap:21px}.top-inner nav .nav{flex:none}}
+@media(max-width:640px){.fresh .cols,.fresh .tiles{grid-template-columns:1fr}.top-inner .brand [lang]{display:none}.top-inner .brand{font-size:1.18rem;gap:6px}.top-inner .top-side{gap:5px}.top-inner .mark{height:29px;width:29px}.top-inner{padding-inline:12px;gap:0 5px}#account-open{font-size:13px;padding:9px 10px;max-width:96px}#account-panel #portal-body{padding:18px}}
+@media(max-width:380px){.top-side #language-switch svg{display:none}.top-side #language-switch{padding-inline:6px}#account-open{max-width:82px}}
+:lang(ar) .fresh .tagline{letter-spacing:0}

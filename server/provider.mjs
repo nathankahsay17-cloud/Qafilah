@@ -27,6 +27,7 @@ export function getIncoming(payload){
    const base={id:m.id,from:m.from,phoneNumberId,context,stamp:Number.isSafeInteger(stamp)&&stamp>0?stamp:null};
    if(m.type==='text'&&typeof m.text?.body==='string'&&m.text.body.trim())out.push({...base,type:'text',text:m.text.body.slice(0,1300)});
    if(m.type==='audio'&&/^\d{2,35}$/.test(m.audio?.id||''))out.push({...base,type:'audio',mediaId:m.audio.id});
+   if(m.type==='image'&&/^\d{2,35}$/.test(m.image?.id||''))out.push({...base,type:'image',mediaId:m.image.id});
    if(m.type==='location'&&m.location)out.push({...base,type:'location',lat:m.location.latitude,lon:m.location.longitude,name:typeof m.location.name==='string'?m.location.name.trim().slice(0,90):''});
   }
  }
@@ -126,4 +127,25 @@ export async function replyAudio({to,script,config,fetcher=fetch}) {
  }));
  if(!/^\d{2,35}$/.test(upload.id||''))throw Error('Audio upload was not acknowledged.');
  return sendMessage(to,{type:'audio',audio:{id:upload.id}},config,fetcher);
+}
+
+export async function productJPEG(mediaId,config,send=fetch){
+ if(!/^\d{2,35}$/.test(mediaId))throw Error('Invalid image');
+ const headers=metaAuth(config);
+ const info=await bodyJSON(await send(graph(config)+mediaId,{headers,signal:AbortSignal.timeout(15000)}));
+ const url=new URL(info.url);
+ if(url.protocol!=='https:'||url.username||url.password||!/(^|\.)(fbsbx\.com|facebook\.com|fbcdn\.net)$/.test(url.hostname)||Number(info.file_size)>500000||info.mime_type!=='image/jpeg')throw Error('Use a small JPEG.');
+ const media=await send(url.href,{headers,redirect:'error',signal:AbortSignal.timeout(16000)});
+ const b=Buffer.from(await (await boundedBlob(media,'image/jpeg')).arrayBuffer());
+ if(b.length>500000||b[0]!==255||b[1]!==216)throw Error('Use a small JPEG.');
+ let i=2;const blocks=[b.subarray(0,2)];
+ while(i+4<b.length&&b[i]===255){
+  const marker=b[i+1];
+  if(marker===218){blocks.push(b.subarray(i));return 'data:image/jpeg;base64,'+Buffer.concat(blocks).toString('base64');}
+  const end=i+2+b.readUInt16BE(i+2);
+  if(end> b.length||end<=i+3)break;
+  if(marker<224||marker>239&&marker!==254)blocks.push(b.subarray(i,end));
+  i=end;
+ }
+ throw Error('Use a JPEG file.');
 }

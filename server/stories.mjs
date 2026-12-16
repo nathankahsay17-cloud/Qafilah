@@ -1,3 +1,4 @@
+import {expire} from './market.mjs';
 const result=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store','Vary':'Authorization'}});
 const deny=(message,status=400)=>result({error:message},status);
 const types=new Set(['audio/mpeg','audio/mp4','audio/ogg','audio/webm']);
@@ -14,9 +15,9 @@ function timed(text){
 }
 export async function handleStories(req,db){
  try{if(!db)return deny('Shared story service unavailable.',503);const u=new URL(req.url);
- if(req.method==='GET'){const id=u.searchParams.get('grower');if(!validId(id))return deny('Grower not found.',404);
+ if(req.method==='GET'){await expire(db);const id=u.searchParams.get('grower');if(!validId(id))return deny('Grower not found.',404);
   const story=await db.prepare('SELECT name,mime,audio,cues FROM q_growers WHERE id=? AND active=1').bind(id).first();if(!story)return deny('This story is unavailable.',404);
-  const rows=await db.prepare("SELECT l.id,l.en,l.ar,l.unit,l.cents/100.0 AS price,l.qty-COALESCE((SELECT SUM(o.qty) FROM q_orders o WHERE o.listing=l.id AND o.status='paid'),0) AS stock FROM q_listings l JOIN q_growers g ON g.owner=l.owner WHERE g.id=? AND g.active=1 ORDER BY l.at DESC,l.id DESC").bind(id).all();
+  const rows=await db.prepare("SELECT l.id,l.en,l.ar,l.unit,l.cents/100.0 AS price,l.qty-COALESCE((SELECT SUM(o.qty) FROM q_orders o WHERE o.listing=l.id AND o.status IN ('paid','requested')),0) AS stock FROM q_listings l JOIN q_growers g ON g.owner=l.owner WHERE g.id=? AND g.active=1 AND l.paused=0 ORDER BY l.at DESC,l.id DESC").bind(id).all();
   return result({...story,cues:JSON.parse(story.cues),listings:rows.results});}
  if(req.method!=='POST')return deny('Unsupported method.',405);if(req.headers.get('origin')&&req.headers.get('origin')!==u.origin)return deny('Invalid request origin.',403);
  const token=/^Bearer ([a-f0-9-]{32,100})$/i.exec(req.headers.get('authorization')||'')?.[1];if(!token)return deny('Seller access is required.',403);

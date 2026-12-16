@@ -11,9 +11,9 @@ window.QafilahVoice = function setupVoice({setDraft, getItems}) {
     const exact=el('listing-form').matches(':valid')&&rows.length===1&&/khalas/i.test(r.en)&&r.ar==='تمر خلاص'&&r.unit==='box'&&r.price===25&&[12,15].includes(r.qty)&&/mezair|مزيرعة/i.test(place);
     const clip=exact?'review-'+r.qty:null,sample=window.QafilahSamples[clip];
     const complete=place&&rows.every(x=>x.qty>0&&x.price>0&&x.unit&&x.en&&x.ar)&&el('listing-form').matches(':valid');
-    const ar=sample?.transcript_ar||rows.map(x=>(x.qty>0?x.qty+' × ':'الكمية غير محددة، ')+(x.ar||'منتج')+'، '+(x.price>0?'سعر الوحدة '+x.price+' درهم':'السعر غير محدد')).join('. ')+'. '+(place?'الاستلام من '+place:'مكان الاستلام غير محدد')+(complete?'. إذا كل شي صح، قولي انشري.':'. راجعي البيانات الناقصة قبل النشر.');
+    const ar=sample?.transcript_ar||rows.map(x=>(x.qty>0?x.qty+' × ':'الكمية غير محددة، ')+(x.ar||'منتج')+'، '+(x.price>0?'سعر الوحدة '+x.price+' درهم':'السعر غير محدد')).join('. ')+'. '+(place?'الاستلام من '+SiteLanguage.t(place):'مكان الاستلام غير محدد')+(complete?'. إذا كل شي صح، قولي انشري.':'. راجعي البيانات الناقصة قبل النشر.');
     const en=sample?.translation_en||rows.map(x=>(x.qty>0?x.qty+' × ':'Quantity needed · ')+(x.en||'Item')+(x.price>0?' at AED '+x.price:' · Price needed')+(x.unit?' per '+x.unit:' · Unit needed')).join(' · ')+(place?'. Pickup in '+place+'.':'. Pickup location needed.')+(complete?'':' Check the missing fields before publishing.');
-    el('voice-ar').textContent=ar;el('voice-en').textContent=en;el('voice-indicator').textContent=clip?'Recorded Emirati-script readback':'Draft readback';
+    el('voice-ar').textContent=ar;el('voice-en').removeAttribute('data-start');el('voice-en').textContent=en;el('voice-indicator').textContent=clip?'Recorded Emirati-script readback':'Draft readback';
     const serial=++generation;audio.pause();window.speechSynthesis?.cancel();
     function next(){if(serial===generation&&handsFree)listen();}
     if(clip){audio.src='media/'+clip+'.mp3';audio.onended=next;audio.play().catch(()=>{el('voice-indicator').textContent='Audio unavailable · use Read my draft aloud to retry.';next();});}

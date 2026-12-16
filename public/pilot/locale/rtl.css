@@ -1,0 +1,107 @@
+.language-pending body{visibility:hidden}
+#language-switch{display:inline-flex;align-items:center;justify-content:center;flex:none;gap:6px;border:1px solid #c4d3c8;background:#f9fbf8;color:#174e3e;border-radius:8px;min-height:36px;padding:6px 11px;font:600 .88rem/1.4 "Segoe UI",Tahoma,Arial,sans-serif;letter-spacing:0;white-space:nowrap;cursor:pointer}
+#language-switch:hover{background:#edf5ed;border-color:#7c9c86}
+#language-switch:focus-visible,.attachment:focus-within{outline:3px solid #b78a46;outline-offset:3px}
+#language-switch svg{width:17px;height:17px;flex:none}
+.top-inner{gap:clamp(12px,2.6vw,42px)}
+.top-side{margin-left:0;margin-inline-start:auto;gap:9px}
+.guide-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.top-inner>.brand+.button{margin-inline-start:auto}
+.attachment{position:relative;display:flex;gap:10px;align-items:center;min-width:0;max-width:100%}
+.attachment>input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.attachment>span:first-child{flex-shrink:0}
+.attachment>span:nth-child(2){overflow-wrap:anywhere;font-weight:400}
+.filename{unicode-bidi:plaintext}
+html[lang=ar] body{font-family:"Segoe UI",Tahoma,Arial,"Noto Sans Arabic",sans-serif;line-height:1.65}
+html[lang=ar] :is(h1,h2,h3,h4,.brand,.kicker,.chip,.nav,.button,.label,.amount,.price,.metric,.metric b,.metric b em,summary,label,input,select,textarea,button,th,td,.scenario-banner strong,.description){letter-spacing:normal;text-transform:none;font-family:inherit}
+html[lang=ar] :is(h1,h2,h3,h4,.label,.kicker,.nav,.button,.brand,.scenario-banner strong){line-height:1.5}
+html[lang=ar] .brand>span[lang=ar]{display:none}
+html[lang=ar] .brand{font-size:1.55rem}
+html[lang=ar] .hero{background:linear-gradient(270deg,#082b24f5,#0c3328c2 46%,#0a201724 84%),url(../media/hero.webp) center 52%/cover}
+html[lang=ar] .hero p{line-height:1.75}
+html[lang=ar] :is(.pick,table,th,td,.field,details,.meta,.hint,.price,.fact,.twoline dd){text-align:start}
+html[lang=ar] :is(.top-inner,.workspace,.wide,.formgrid,.stack,.actions,.metrics,.facts,.section-head,.panel-head,.pick,.receipt,.detail-card) > *{min-width:0}
+html[lang=ar] .metric{border-right:none;border-inline-end:1px solid var(--line)}
+html[lang=ar] .metric:last-child{border:none}
+html[lang=ar] .metric b em{margin:0 5px 0 0}
+html[lang=ar] .metric b{display:flex;align-items:baseline;flex-wrap:wrap}
+html[lang=ar] .pick .end{margin-left:0;margin-right:auto;text-align:end}
+html[lang=ar] .legend i{margin:0 0 0 5px}
+html[lang=ar] .note{border-left-width:1px;border-right:3px solid #7f9c78}
+html[lang=ar] .note.gold{border-right-color:#ad8645;border-left-color:#e4d6b8}
+html[lang=ar] .note.error{border-right-color:#aa443c}
+html[lang=ar] :is(.detail-ar,#voice-en:not([data-start])){display:none}
+html[lang=ar] :is(.price,.chip,.button,.meta,summary,.legend,.fact strong,.note,.pick span){white-space:normal;overflow-wrap:break-word}
+html[lang=ar] :is(.scenario-tabs,.chapter-links,.downloads,.detail-actions,.pilot-actions,.stack .actions){flex-wrap:wrap}
+html[lang=ar] .chapter-links button{margin:0 0 0 7px}
+html[lang=ar] .chapter-links time{display:inline-block;direction:ltr}
+html[lang=ar] .chapter-links{width:100%;gap:8px 14px}
+html[lang=ar] .liwa-place-label span{letter-spacing:0!important;font-family:Tahoma,Arial,sans-serif!important;direction:rtl}
+html[lang=ar] .leaflet-popup-content,html[lang=ar] .leaflet-tooltip{direction:rtl;text-align:start}
+html[lang=ar] .leaflet-control-attribution{font-size:10px}
+.leaflet-container,video,audio,#tank-curve svg,#chart svg,input[type=tel],input[type=url],input[type=datetime-local],input[type=number]{direction:ltr}
+html[lang=ar] :is(input[type=number],input[type=tel]){text-align:right}
+html[lang=ar] #irrigation .plant-row{grid-template-columns:minmax(66px,.8fr) minmax(30px,1fr) auto;gap:8px}
+html[lang=ar] .twoline{column-gap:14px}
+html[lang=ar] .twoline dd{text-align:end}
+html[lang=ar] .detail-card{gap:12px}
+html[lang=ar] .story-player :is(h1,h2,summary){letter-spacing:0}
+html[lang=ar] video::cue{font-family:Tahoma,Arial,sans-serif;line-height:1.5}
+@media(max-width:1190px){
+ .top-inner{gap:14px;padding-inline:20px}
+ .top-inner nav{gap:16px}
+ .team{display:none}
+ .top-side{gap:6px}
+}
+@media(max-width:1050px){
+ .top-inner{flex-wrap:wrap;gap:0 10px;padding-top:8px}
+ .top-inner nav{width:100%;order:2;justify-content:space-between;gap:6px;margin-top:3px}
+ .top-inner .nav{min-height:41px}
+ .top-inner:has(>.button){padding-bottom:8px}
+}
+@media(max-width:735px){
+ .top-inner{padding-inline:14px}
+ .top-inner .brand{font-size:1.2rem;gap:6px}
+ .top-inner .brand [lang]{font-size:1.05rem;padding-inline-start:6px}
+ .top-inner .nav{font-size:clamp(.75rem,3.2vw,.88rem);white-space:normal;line-height:1.35;padding:6px 1px}
+ .top-inner nav{gap:6px}
+ .top-inner .chip{font-size:.71rem;padding:4px 7px}
+ #language-switch{padding:6px 8px;font-size:.82rem;gap:4px}
+ html[lang=ar] .metric:nth-child(2){border-inline-end:0}
+ html[lang=ar] .hero{background:linear-gradient(270deg,#082b24ef,#0a281c88),url(../media/hero.webp) center 52%/cover}
+ html[lang=ar] .hero h1{font-size:1.7rem}
+ html[lang=ar] .section-head .button{flex-shrink:0;max-width:44%}
+ html[lang=ar] .section-head .meta{text-align:end}
+ html[lang=ar] .panel-head{flex-wrap:wrap;gap:6px}
+ html[lang=ar] .kicker{font-size:.8rem}
+ html[lang=ar] .metric .label{font-size:.81rem}
+}
+@media(max-width:505px){
+ .top-inner .brand [lang]{display:none}
+ .top-inner .brand .mark{width:29px;height:31px}
+ .top-inner .chip{max-width:32vw;line-height:1.4;white-space:normal}
+ .top-inner .top-side{flex-wrap:wrap;justify-content:flex-end}
+ .top-inner .nav{font-size:clamp(.72rem,3.25vw,.84rem)}
+ html[lang=ar] .top-inner .nav{font-size:clamp(.73rem,3.28vw,.87rem)}
+ .top-inner:has(>.button) .brand .mark{display:none}
+ .top-inner:has(>.button){gap:6px}
+ .top-inner:has(>.button) .button{font-size:.75rem;padding-inline:6px}
+}
+@media(max-width:374px){
+ #language-switch svg{display:none}
+ .top-inner{padding-inline:10px;gap:0 4px}
+ .top-inner .top-side{gap:3px}
+ .top-inner .top-side .chip{max-width:31vw;font-size:.66rem}
+ .top-inner .brand{font-size:1rem}
+ .top-inner nav{gap:3px}
+ .top-inner .nav{font-size:.68rem}
+}
+@media print{#language-switch{display:none!important}}
+.tank-curve text{font:13px Tahoma,Arial,sans-serif}
+.unit-marker{font-family:Tahoma,Arial,sans-serif}
+html[lang=ar] :is(#tanker-nearby,.scenario-banner){border-inline-start:3px solid #377358;border-inline-end:0}
+html[lang=ar] #tanker-nearby{line-height:1.7}
+@media(max-width:600px){
+ html[lang=ar] #scenarios .section-head,html[lang=ar] [data-page=planner] .section-head{align-items:stretch;flex-direction:column}
+ html[lang=ar] .section-head .field{width:100%;max-width:100%}
+}

@@ -1,0 +1,14 @@
+#start-selling{background:#153f35;border-radius:15px;padding:16px 22px;color:white;margin:18px 0}
+#start-selling p{color:#d7e5da;font-size:.9rem;margin-top:4px}
+#start-selling .tagline{color:#f7d493}
+#start-selling .btn{background:#fffdf5}
+#seller-panel{margin:16px 0}#seller-panel .inventory{display:grid;gap:12px;align-items:end;grid-template-columns:1.7fr 1fr auto auto;border-top:1px solid var(--line);padding-top:12px}
+#seller-panel .forecast{border-inline-start:3px solid var(--gold);padding-inline-start:15px}
+#seller-panel .stock-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:start}
+#seller-panel .amountx{font-size:1.58rem;font-weight:700;color:var(--deep)}
+#images:empty{display:none}#images{margin-top:14px}#images .portrait{width:100%;object-fit:contain;max-height:265px;border-radius:12px;background:#f8f6f1}
+#images textarea{min-height:72px}#images p{font-size:.84rem}#detail .detail-card .real-photo{width:90px;height:90px;object-fit:cover;border-radius:12px}
+#detail .detail-card:has(.real-photo){grid-template-columns:auto 1fr auto}
+#detail .real-about{font-size:.92rem;margin-top:12px}#detail .real-about small{display:block;color:var(--green)}
+@media(max-width:1080px){#seller-panel .stock-grid{grid-template-columns:1fr}}
+@media(max-width:680px){#seller-panel .inventory{grid-template-columns:1fr 1fr}#seller-panel .inventory div{align-self:center}#start-selling{padding:14px}#detail .detail-card:has(.real-photo){grid-template-columns:auto 1fr}#detail .detail-card .real-photo{width:68px;height:68px}}

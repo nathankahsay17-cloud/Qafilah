@@ -41,6 +41,8 @@ function itemText(i) {
 export function reviewMessage(record,lead='') {
  const items=record.draft?.items||[],ready=readyItems(items),pin=validPin(record.lat,record.lon);
  const parts=[lead,items.length?'سمعت عرضك بهالشكل. '+items.map(itemText).join('. ')+'.':'ما قدرت أحدد كل تفاصيل العرض. افتح رابط المراجعة الخاص وكمل البيانات.'];
+ if(record.draft?.shop)parts.push('اسم البسطة '+record.draft.shop+'.');
+ if(record.draft?.hasPhoto)parts.push('ستُنشر صورة المنتج الأول مع العرض.');
  if(items.length)parts.push('هالتفاصيل صح؟ إذا تبا تعدّل، قول الكمية أو السعر اليديد.');
  if(!ready&&items.length)parts.push('كمّل الاسم والوحدة والكمية والسعر في الرابط، أو أرسل تصحيح للكمية أو السعر.');
  if(!pin)parts.push('أرسل موقع الاستلام الدقيق من زر الموقع في واتساب.');

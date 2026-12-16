@@ -17,5 +17,5 @@ export function openMarketDatabase(path=':memory:'){
   const stmt=raw.prepare(query);
   return {bind(...args){return prepare(query,args);},all(){return {results:stmt.all(...values)};},first(){return stmt.get(...values)||null;},run(){return {meta:{changes:stmt.run(...values).changes}};}};
  }
- return {prepare,batch(stmts){raw.exec('BEGIN IMMEDIATE');try{const rs=stmts.map(s=>s.run());raw.exec('COMMIT');return rs;}catch(e){raw.exec('ROLLBACK');throw e;}},close(){raw.close();}};
+ return {raw,prepare,batch(stmts){raw.exec('BEGIN IMMEDIATE');try{const rs=stmts.map(s=>s.run());raw.exec('COMMIT');return rs;}catch(e){raw.exec('ROLLBACK');throw e;}},close(){raw.close();}};
 }

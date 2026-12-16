@@ -2,6 +2,9 @@
 "use strict";
 const {el,esc,icon,dec,nav,metric,fact,field,load,save,notice,csv,id}=WaslUI;
 const catalog=QafilahCatalog;
+const locale=SiteLanguage;
+const productMarkup=item=>'<bdi data-ar-text="'+esc(item.ar||locale.t(item.en))+'">'+esc(item.en)+'</bdi>';
+const readUnit=i=>locale.canonical(el('unit-'+i)).trim();
 // Local files and static previews cannot serve the market and AI endpoints.
 const staticPreview=location.protocol==='file:'||/(^|\.)(github\.io|githack\.com)$/i.test(location.hostname);
 if(staticPreview){
@@ -39,18 +42,18 @@ async function reviewRequest(token,action={}){
  const r=await fetch('/api/voice-draft',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,...action}),signal:AbortSignal.timeout(10000)});
  const data=await r.json();if(!r.ok)throw Error(data.error||'This private review is unavailable.');return data;
 }
-async function send(action){if(action.action==='confirm'&&inboxReceipt&&inboxOrderIds.has(action.id))return reviewRequest(inboxReceipt,{action:'confirm',id:action.id});const r=await fetch(api,{method:'POST',headers:apiHeaders(),body:JSON.stringify(action),signal:AbortSignal.timeout(10000)});const body=await r.json();if(!r.ok)throw Error(body.error||'The market could not save this change.');return body;}
+async function send(action){if(['confirm','cancel'].includes(action.action)&&inboxReceipt&&inboxOrderIds.has(action.id))return reviewRequest(inboxReceipt,{action:action.action,id:action.id});const r=await fetch(api,{method:'POST',headers:apiHeaders(),body:JSON.stringify(action),signal:AbortSignal.timeout(10000)});const body=await r.json();if(!r.ok)throw Error(body.error==='holdGone'?'Hold expired or unavailable.':body.error==='login'?Portal.message('login'):body.error||'The market could not save this change.');return body;}
 async function sync(){
  if(staticPreview||pendingSync)return;pendingSync=true;
- try{const r=await fetch(api,{cache:'no-store',headers:apiHeaders(),signal:AbortSignal.timeout(7000)});if(!r.ok)throw Error('offline');const d=await r.json();if(!Array.isArray(d.listings)||!Array.isArray(d.orders)||!d.stats)throw Error('offline');remote=d;connected=true;
+ try{const r=await fetch(api,{cache:'no-store',headers:apiHeaders(),signal:AbortSignal.timeout(7000)});if(!r.ok)throw Error('offline');const d=await r.json();if(!Array.isArray(d.listings)||!Array.isArray(d.orders)||!d.stats)throw Error('offline');if(!connected&&page==='market'&&!location.hash.startsWith('#listing=')&&selected===seeds[0].id&&d.listings.some(x=>x.stock&&!x.paused))selected=d.listings.find(x=>x.stock&&!x.paused).id;remote=d;connected=true;
   if(inboxReceipt){try{const scoped=await reviewRequest(inboxReceipt,{action:'orders'});inboxOrderIds=new Set(scoped.orders.map(o=>o.id));remote.orders=[...scoped.orders,...remote.orders.filter(o=>!inboxOrderIds.has(o.id))];}catch{inboxOrderIds.clear();}}
  }
  catch{connected=false;}finally{pendingSync=false;setStatus();if(page==='market')drawMarket();if(page==='ledger')drawLedger();if(page==='community')community.refresh();}
 }
 function setStatus(){el('status').className='chip '+(connected?'green':'gold');el('status').innerHTML='<i class="dot"></i>'+(connected?'Shared market online':'Browser demo');}
 function allListings(){
- const demo=[...local.listings,...seeds].map(l=>({...l,stock:Math.max(0,l.qty-local.orders.filter(o=>o.listing===l.id&&o.status==='paid').reduce((s,o)=>s+o.qty,0))}));
- return [...remote.listings,...demo];
+ const demo=[...local.listings,...seeds].map(l=>({...l,stock:l.paused?0:Math.max(0,l.qty-local.orders.filter(o=>o.listing===l.id&&(o.status==='paid'||ShopHeld(o))).reduce((s,o)=>s+o.qty,0))}));
+ return [...remote.listings.map(l=>l.paused?{...l,stock:0}:l),...demo];
 }
 function current(){return allListings().find(l=>l.id===selected);}
 function go(v){if(location.hash.slice(1)!==v)location.hash=v;else display(v,true);}
@@ -89,6 +92,7 @@ function drawMap(list){
   Object.assign(box.style,{display:'grid',gap:'6px',maxHeight:'185px',overflowY:'auto'});
   for(const item of group){
    const b=document.createElement('button');b.type='button';b.className='button small';
+   b.dataset.arText=(group.length>1?locale.t(item.shop)+' · ':'')+(item.ar||locale.t(item.en))+' · '+amount(item.price)+' درهم · المتبقي '+item.stock;
    b.textContent=(group.length>1?item.shop+' · ':'')+item.en+' · AED '+amount(item.price)+' · '+item.stock+' left';
    Object.assign(b.style,{whiteSpace:'normal',overflowWrap:'anywhere',height:'auto',minHeight:'40px',maxWidth:'min(245px, 56vw)'});
    b.addEventListener('click',()=>{map.closePopup();pick(item.id);});
@@ -99,13 +103,13 @@ function drawMap(list){
  }
  if(dot)dot.remove();const pt=gps?[gps.lat,gps.lon]:LiwaMap.pointAt(fraction);dot=L.marker(pt,{interactive:false,keyboard:false,zIndexOffset:-600,title:gps?'Your approximate position':'Simulated route position',icon:L.divIcon({className:'trip-pin',iconSize:[15,15],iconAnchor:[7,7]})}).addTo(map);
 }
-function displayList(){let list=allListings();if(filter==='ahead')return nextStops();if(filter==='saved')list=list.filter(l=>saved.includes(l.id));if(filter==='mine')list=list.filter(l=>l.mine);return list;}
+function displayList(){let list=allListings();if(filter==='shared')return list.filter(x=>!x.sample&&!x.paused);if(filter==='ahead')return nextStops();if(filter==='saved')list=list.filter(l=>saved.includes(l.id));if(filter==='mine')list=list.filter(l=>l.mine);return list;}
 function itemIcon(l){return /coffee|قهوة/.test(l.en.toLowerCase()+' '+l.ar)?'coffee':/basket|craft/.test(l.en.toLowerCase())?'basket':'palm';}
-function drawStalls(){const list=displayList();el('count').textContent=list.length+' listings';el('stalls').innerHTML=list.length?list.map(l=>'<button class="pick '+(l.id===selected?'selected':'')+'" data-listing="'+esc(l.id)+'" aria-pressed="'+(l.id===selected)+'"><span class="sym '+(itemIcon(l)==='palm'?'':'gold')+'">'+icon(itemIcon(l))+'</span><span><strong>'+esc(l.en)+'</strong><small>'+esc(l.shop)+' · '+(l.sample?'Demo':'Market')+'</small></span><span class="end">'+amount(l.price)+'<small>AED</small></span></button>').join(''):'<p class="empty">No listings match this view.</p>';}
+function drawStalls(){const list=displayList();el('count').textContent=list.length+' listings';el('stalls').innerHTML=list.length?list.map(l=>'<button class="pick '+(l.id===selected?'selected':'')+'" data-listing="'+esc(l.id)+'" aria-pressed="'+(l.id===selected)+'"><span class="sym '+(itemIcon(l)==='palm'?'':'gold')+'">'+icon(itemIcon(l))+'</span><span><strong>'+productMarkup(l)+'</strong><small>'+esc(l.shop)+' · '+(l.sample?'Demo':'Market')+'</small></span><span class="end">'+amount(l.price)+'<small>AED</small></span></button>').join(''):'<p class="empty">No listings match this view.</p>';}
 function drawDetail(){
- const l=current();if(!l){el('detail').innerHTML='<p class="empty">Select an available listing.</p>';return;}
+ const l=filter==='shared'&&current()?.sample?null:current();if(!l){el('detail').innerHTML='<p class="empty">Select an available listing.</p>';return;}
  const dirs='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(l.lat+','+l.lon);
- el('detail').innerHTML='<div class="detail-card">'+(l.key==='khalas'?'<img src="media/dates.webp" alt="Sample box of Khalas dates">':'<span class="sym gold">'+icon(itemIcon(l))+'</span>')+'<div><div class="kicker">'+(l.sample?(l.mine?'Demo · This browser only':'Demo stall'):'Shared market · Visible to visitors')+'</div><h3>'+esc(l.shop)+'</h3><p>'+esc(l.en)+' <span class="detail-ar" lang="ar">· '+esc(l.ar)+'</span></p></div><div class="price">AED '+amount(l.price)+'<br><small class="hint">per '+esc(l.unit)+'</small></div></div><div class="line"></div><p class="description">'+icon('pin')+' '+esc(l.place)+' · '+esc(l.lat.toFixed(5))+', '+esc(l.lon.toFixed(5))+' · '+esc(l.stock)+' available</p><div class="detail-actions"><button class="button primary" type="button" data-order="1" '+(!l.stock?'disabled':'')+'>'+icon('wa')+'WhatsApp pre-order</button><a class="button" href="'+dirs+'" rel="noreferrer" target="_blank">'+icon('compass')+'Directions</a><button class="button small" type="button" data-save="1">'+(saved.includes(l.id)?'Saved for later':'Save for later')+'</button></div>';
+ el('detail').innerHTML='<div class="detail-card">'+(seller.thumb(l)||(l.sample&&l.key==='khalas'?'<img src="media/dates.webp" alt="Sample box of Khalas dates">':'<span class="sym gold">'+icon(itemIcon(l))+'</span>'))+'<div><div class="kicker">'+(l.sample?(l.mine?'Demo · This browser only':'Demo stall'):'Shared market · Visible to visitors')+'</div><h3>'+esc(l.shop)+'</h3><p>'+productMarkup(l)+' <span class="detail-ar" lang="ar">· '+esc(l.ar)+'</span></p></div><div class="price">AED '+amount(l.price)+'<br><small class="hint">per '+esc(l.unit)+'</small></div></div>'+seller.description(l)+'<div class="line"></div><p class="description">'+icon('pin')+' '+esc(l.place)+' · '+esc(l.lat.toFixed(5))+', '+esc(l.lon.toFixed(5))+' · '+esc(l.stock)+' available</p><div class="detail-actions"><button class="button primary" type="button" data-order="1" '+(!l.stock?'disabled':'')+'>'+(l.stock?icon('wa')+'WhatsApp pre-order':l.paused?'Paused':'Sold out')+'</button><a class="button" href="'+dirs+'" rel="noreferrer" target="_blank">'+icon('compass')+'Directions</a><button class="button small" type="button" data-save="1">'+(saved.includes(l.id)?'Saved for later':'Save for later')+'</button></div>';
 }
 function drawMarket(){
  const list=allListings(), shared=remote.stats;el('metrics').innerHTML=metric('Market listings',list.filter(l=>l.stock>0).length,'',list.filter(l=>l.sample).length+' demo listings included','store')+metric('Upcoming stops',new Set(nextStops().map(x=>x.lat.toFixed(5)+','+x.lon.toFixed(5))).size,'','Along your selected route','route')+metric('Confirmed pickups',shared.sales,'','Shared market receipts','orders')+metric('Direct seller receipts',amount(shared.cents/100),'AED','Seller-confirmed payments','wallet');
@@ -189,10 +193,14 @@ function usePin(lat,lon,source){
 function setDraft(result,origin='Local catalogue'){
  cancelAnalysis();clearRecording();voice.stop();el('sample-audio').pause();
  el('voice-ar').textContent='راجعي العرض قبل النشر';
- el('voice-en').textContent='Select “Read my draft aloud” to review this offer.';
+ el('voice-en').setAttribute('data-start','');el('voice-en').textContent='Select “Read my draft aloud” to review this offer.';
  el('voice-indicator').textContent='';
  el('voice-text').value='';
  el('phone').value='';
+ seller.reset(origin==='WhatsApp');
+ if(origin!=='Sample'&&origin!=='WhatsApp'){
+ el('visibility').value=Portal.account.user&&connected?'shared':'sample';el('visibility').dispatchEvent(new Event('change'));
+ }
  if(origin==='Sample'){
   el('visibility').value='sample';
   el('visibility').dispatchEvent(new Event('change'));
@@ -200,9 +208,11 @@ function setDraft(result,origin='Local catalogue'){
  inboxDraft=null;
  drafting=result.items.length?result.items.map(x=>({...x,id:id()})):[{id:id(),en:'',ar:'',unit:'',qty:null,price:null}];
  transcriptReview=result.unmatchedText||'';
- el('shop').value=result.shop||'';
+ el('shop').value=result.shop||(origin==='WhatsApp'?'':Portal.account.user?.name||'');
  el('consent').checked=false;
  el('place').value=result.place||'';
+ locale.preset(el('shop'),origin==='Sample'?result.shop:'');
+ locale.preset(el('place'),result.place);
  usePin(result.lat,result.lon,result.placeKey==='pin'?'Pin from the offer. Check the exact point.':result.verifiedPin?'Seller-supplied pickup pin.':'Suggested landmark. Check the exact pickup pin.');
  el('draft-items').innerHTML=drafting.map((it,i)=>'<div class="draft-card"><h4>Product '+(i+1)+'</h4><div class="formgrid">'+
   field('English name','en-'+i,it.en,'text','required maxlength="90"')+
@@ -212,10 +222,11 @@ function setDraft(result,origin='Local catalogue'){
   field('Unit','unit-'+i,it.unit??'','text','required maxlength="24"')+
   '</div><div class="meta" id="price-help-'+i+'"></div></div>').join('');
  drafting.forEach((item,i)=>{
+  locale.preset(el('unit-'+i),item.unit);
   const help=el('price-help-'+i),price=el('price-'+i);
   function priceNote(){
    const qty=Number(el('qty-'+i).value);
-   const suggestion=item.key?catalog.suggestPrice(item.key,qty,el('unit-'+i).value.trim()):null;
+   const suggestion=item.key?catalog.suggestPrice(item.key,qty,readUnit(i)):null;
    if(price.value!==''){
     help.textContent=item.price!=null&&Number(price.value)===item.price?'Price from the offer. Verify before publishing.':'Review this unit price before publishing.';
    }else if(suggestion!=null){
@@ -361,6 +372,7 @@ el('ai-record').onclick=async()=>{
  }finally{if(generation===recordingGeneration){recordingStart=false;aiControls();}}
 };
 el('ai-analyze').onclick=async()=>{
+ if(Portal.online&&!Portal.account.user)return Portal.open();
  if(!aiAvailable||aiRecording||recordingStart||activeAnalysis)return;
  const audio=recordedAudio,transcript=transcriptInput.value.trim();
  if(!audio&&!transcript){statusAI('Record, upload or type an offer first.',true);transcriptInput.focus();return;}
@@ -401,7 +413,7 @@ el('record-note').onclick=()=>{
  const r=new SR();r.lang=lang==='ar'?'ar-AE':'en-US';r.interimResults=false;r.continuous=false;recognition=r;el('voice-state').textContent='Listening…';el('record-note').innerHTML=icon('mic')+'Stop recording';
  r.onresult=e=>{const t=Array.from(e.results,x=>x[0].transcript).join(' ').trim();el('transcript').value=t;if(t){parse();voice.reviewRecording();}};
  r.onerror=e=>{el('voice-state').textContent='Microphone unavailable';notice('Speech recognition could not finish ('+e.error+'). You can type the transcript.');};
- r.onend=()=>{recognition=null;el('record-note').innerHTML=icon('mic')+'Use microphone';if(el('voice-state').textContent==='Listening…')el('voice-state').textContent='Recording ended';};
+ r.onend=()=>{recognition=null;el('record-note').innerHTML=icon('mic')+'Use microphone';if(['Listening…',locale.t('Listening…')].includes(el('voice-state').textContent))el('voice-state').textContent='Recording ended';};
  try{r.start();}catch{recognition=null;el('record-note').innerHTML=icon('mic')+'Use microphone';el('voice-state').textContent='Microphone unavailable';notice('Microphone access is unavailable.');}
 };
 el('set-pin').onclick=()=>{
@@ -424,48 +436,51 @@ function studioError(message){el('studio-error').textContent=message;el('studio-
 
 el('listing-form').onsubmit=async e=>{
  e.preventDefault();if(!checkSource()){notice('Update the draft or keep the previous one before publishing.');return;}let live=el('visibility').value==='shared',btn=el('publish-listing');if(btn.disabled)return;el('studio-error').hidden=true;
- const shop=el('shop').value.trim(),place=el('place').value.trim(),lat=Number(el('lat').value),lon=Number(el('lon').value),phone=el('phone').value.replace(/[\s()+-]/g,'').replace(/^00/,'');
+ const shop=locale.canonical(el('shop')).trim(),place=locale.canonical(el('place')).trim(),lat=Number(el('lat').value),lon=Number(el('lon').value),phone=el('phone').value.replace(/[\s()+-]/g,'').replace(/^00/,'');
+ if(live&&!inboxDraft&&!Portal.account.user&&Portal.online){Portal.open();return;}
  if(live&&(!connected||!el('consent').checked||!/^[1-9]\d{7,14}$/.test(phone))){studioError(connected?'Enter your full international WhatsApp number and approve publication.':'Shared service is unavailable. Try again later or choose a browser demo.');return;}
- const items=drafting.map((d,i)=>({id:d.id,key:d.key,grower:!live?d.grower:undefined,shop,place,lat,lon,phone:live?phone:'',en:el('en-'+i).value.trim(),ar:el('ar-'+i).value.trim(),unit:el('unit-'+i).value.trim(),qty:+el('qty-'+i).value,price:+el('price-'+i).value,cents:Math.round(+el('price-'+i).value*100),mine:true,sample:!live}));
+ const items=drafting.map((d,i)=>({id:d.id,key:d.key,grower:!live?d.grower:undefined,shop,place,lat,lon,phone:live?phone:'',en:el('en-'+i).value.trim(),ar:el('ar-'+i).value.trim(),unit:readUnit(i),qty:+el('qty-'+i).value,price:+el('price-'+i).value,cents:Math.round(+el('price-'+i).value*100),mine:true,sample:!live}));
+ if(!seller.prepare(items[0],live))return;
  if(items.some(x=>!x.en||!x.ar||!x.unit)||!shop||!place){studioError('Complete the stall, pickup and both product names.');return;}
  btn.disabled=true;try{
   if(live){
-   if(inboxDraft){const done=await reviewRequest(inboxDraft.token,{action:'publish',version:inboxDraft.version,consent:true,listings:items});items.forEach((x,i)=>x.id=done.ids[i]);inboxReceipt=inboxDraft.token;inboxDraft=null;}
-   else{await send({action:'publish',listings:items,consent:true});}await sync();
+   if(inboxDraft){const done=await reviewRequest(inboxDraft.token,{action:'publish',version:inboxDraft.version,consent:true,listings:items,removePhoto:!seller.photo});items.forEach((x,i)=>x.id=done.ids[i]);inboxReceipt=inboxDraft.token;inboxDraft=null;}
+   else{await send({action:'publish',listings:items,consent:true,photo:seller.photo});}mode='shared';await sync();
   }
   else{mode='demo';local=loadDemo();const added=items.filter(x=>!local.listings.some(l=>l.id===x.id));const changed={...local,listings:[...added,...local.listings]};if(!save(localKey,changed))throw Error('Browser storage could not save this demo.');local=changed;}
-  selected=items[0].id;filter='all';el('filter').value='all';el('listing-form').hidden=true;el('draft-empty').hidden=false;el('draft-count').textContent='Draft';checkSource();el('see-draft').hidden=true;el('sample-audio').pause();go('market');notice(live?'Published to the shared market. Visitors can see your listings.':'Saved to this browser only. Other visitors cannot see your demo listings.');
+  seller.reset();selected=items[0].id;filter='all';el('filter').value='all';el('listing-form').hidden=true;el('draft-empty').hidden=false;el('draft-count').textContent='Draft';checkSource();el('see-draft').hidden=true;el('sample-audio').pause();go('market');notice(live?'Published to the shared market. Visitors can see your listings.':'Saved to this browser only. Other visitors cannot see your demo listings.');
  }catch(err){studioError(err.message);}finally{btn.disabled=false;}
 };
 function openOrder(){
- const l=current();if(!l?.stock)return;orderItem=l;orderId=id();el('order-name').textContent=l.en;el('order-info').textContent=l.shop+' · AED '+amount(l.price)+' per '+l.unit+' · '+l.stock+' available';el('order-qty').value=1;el('order-qty').max=l.stock;el('order-qty').readOnly=false;el('prepare-order').hidden=false;el('prepare-order').disabled=false;el('wa-ready').hidden=true;el('order-note').textContent=l.sample?'Demo pre-order. WhatsApp will let you choose a recipient.':'The prefilled message opens a chat with this seller. Review and send it in WhatsApp.';el('order-dialog').showModal();
+ if(el('hold-notice'))el('hold-notice').hidden=true;
+ const l=current();if(!l?.stock)return;orderItem=l;orderId=id();el('order-name').dataset.arText=l.ar||locale.t(l.en);el('order-name').textContent=l.en;el('order-info').textContent=l.shop+' · AED '+amount(l.price)+' per '+l.unit+' · '+l.stock+' available';el('order-qty').value=1;el('order-qty').max=l.stock;el('order-qty').readOnly=false;el('prepare-order').hidden=false;el('prepare-order').disabled=false;el('wa-ready').hidden=true;el('order-note').textContent=l.sample?'Demo pre-order. WhatsApp will let you choose a recipient.':'The prefilled message opens a chat with this seller. Review and send it in WhatsApp.';el('order-dialog').showModal();
 }
 el('close-order').onclick=()=>el('order-dialog').close();
 el('order-form').onsubmit=async e=>{
  e.preventDefault();const l=orderItem,qty=+el('order-qty').value,btn=el('prepare-order');if(!l||btn.hidden||btn.disabled)return;btn.disabled=true;
  try{
-  if(l.sample){local=loadDemo();const a=allListings().find(x=>x.id===l.id);if(!a||qty>a.stock)throw Error('That quantity is unavailable.');const attributed=!!l.grower&&storyOrigin===l.grower;const entry={id:orderId,listing:l.id,buyer,grower:l.grower||'',fromStory:attributed,repeat:attributed&&local.orders.some(o=>o.status==='paid'&&o.buyer===buyer&&o.grower===l.grower),qty,total:qty*l.price,shop:l.shop,en:l.en,at:new Date().toISOString(),status:'requested'};if(!local.orders.some(o=>o.id===orderId)){const fresh={...local,orders:[entry,...local.orders]};if(!save(localKey,fresh))throw Error('Browser storage is unavailable.');local=fresh;}mode='demo';}
+  if(l.sample){local=loadDemo();const a=allListings().find(x=>x.id===l.id);if(!a||qty>a.stock)throw Error('That quantity is unavailable.');const attributed=!!l.grower&&storyOrigin===l.grower;const entry={id:orderId,listing:l.id,buyer,grower:l.grower||'',fromStory:attributed,repeat:attributed&&local.orders.some(o=>o.status==='paid'&&o.buyer===buyer&&o.grower===l.grower),qty,total:qty*l.price,shop:l.shop,en:l.en,ar:l.ar,at:new Date().toISOString(),status:'requested'};if(!local.orders.some(o=>o.id===orderId)){const fresh={...local,orders:[entry,...local.orders]};if(!save(localKey,fresh))throw Error('Browser storage is unavailable.');local=fresh;}mode='demo';}
   else{await send({action:'order',id:orderId,listing:l.id,qty,buyer,fromStory:storyOrigin});await sync();mode='shared';}
-  const message='Hello '+l.shop+'! I would like to pre-order '+qty+' × '+l.en+' ('+l.ar+') for AED '+amount(qty*l.price)+'. Pickup: '+l.place+' ('+l.lat+', '+l.lon+'). Qafilah reference '+orderId.slice(0,8)+'. Please confirm availability.';
-  el('wa-link').href='https://wa.me/'+(l.sample?'':l.phone)+'?text='+encodeURIComponent(message);el('wa-hint').textContent=l.sample?'Recipient picker for this example. No seller phone is assigned.':'Addressed to the WhatsApp contact this seller provided.';el('wa-ready').hidden=false;btn.hidden=true;el('order-qty').readOnly=true;el('order-note').textContent='Pre-order prepared · AED '+amount(qty*l.price)+'. The seller can confirm the final pickup in the sales ledger.';
+  const message=locale.rtl()?'مرحبًا '+locale.t(l.shop)+'، أودّ طلب '+qty+' × '+(l.ar||locale.t(l.en))+' مسبقًا بمبلغ '+amount(qty*l.price)+' درهم. الاستلام في '+locale.t(l.place)+' ('+l.lat+', '+l.lon+'). رقم الطلب في قافلة '+orderId.slice(0,8)+'. يرجى تأكيد التوفّر.':'Hello '+l.shop+'! I would like to pre-order '+qty+' × '+l.en+' ('+l.ar+') for AED '+amount(qty*l.price)+'. Pickup: '+l.place+' ('+l.lat+', '+l.lon+'). Qafilah reference '+orderId.slice(0,8)+'. Please confirm availability.';
+  el('wa-link').href='https://wa.me/'+(l.sample?'':l.phone)+'?text='+encodeURIComponent(message);el('wa-hint').textContent=l.sample?'Recipient picker for this example. No seller phone is assigned.':'Addressed to the WhatsApp contact this seller provided.';el('wa-ready').hidden=false;if(el('hold-notice'))el('hold-notice').hidden=false;btn.hidden=true;el('order-qty').readOnly=true;el('order-note').textContent='Pre-order prepared · AED '+amount(qty*l.price)+'. The seller can confirm the final pickup in the sales ledger.';
  }catch(err){el('order-note').textContent=err.message;}finally{btn.disabled=false;}
 };
-function ledgerOrders(){return mode==='demo'?local.orders:remote.orders;}
+function ledgerOrders(){return (mode==='demo'?local.orders:remote.orders).map(o=>o.status==='requested'&&!ShopHeld(o)?{...o,status:'expired'}:o);}
 function drawLedger(){
  el('live-ledger').classList.toggle('active',mode==='shared');el('demo-ledger').classList.toggle('active',mode==='demo');const orders=ledgerOrders(),r=orders.filter(o=>o.status==='paid'),demo=mode==='demo';
  const value=demo?r.reduce((s,o)=>s+o.total,0):remote.stats.cents/100;
- el('income').innerHTML='<div class="amount">AED '+amount(value)+'</div><p class="description">'+(demo?'Demo receipts on this device':remote.stats.sales+' paid pickups across '+remote.stats.households+' seller accounts')+'</p>';
+ el('income').innerHTML='<div class="amount">AED '+amount(value)+'</div><p class="description">'+(demo?'Demo receipts on this device':remote.stats.sales+(remote.stats.sales===1?' paid pickup across ':' paid pickups across ')+remote.stats.households+(remote.stats.households===1?' seller account':' seller accounts'))+'</p>';
  const attributed=demo?{cents:r.filter(o=>o.fromStory).reduce((n,o)=>n+o.total*100,0),repeatCents:r.filter(o=>o.fromStory&&o.repeat).reduce((n,o)=>n+o.total*100,0)}:remote.attribution||{};
  el('income').innerHTML+=fact('Paid pickups from grower labels','AED '+amount((attributed.cents||0)/100))+fact('From recognised returning buyers','AED '+amount((attributed.repeatCents||0)/100))+'<p class="hint">A return is recognised on the same browser after a previous paid pickup from this grower.</p>';
- el('order-list').innerHTML=orders.length?orders.map(o=>'<div class="receipt"><div class="actions"><div><strong>'+esc(o.en)+'</strong><p class="hint">'+esc(o.shop)+' · '+o.qty+' units · Ref '+esc(o.id.slice(0,8))+'</p></div><b>AED '+amount(o.total)+'</b></div><div class="actions mt"><span class="chip '+(o.status==='paid'?'green':'gold')+'">'+(o.status==='paid'?'Paid pickup':'Requested')+'</span>'+(o.status==='paid'?'':'<button class="button small" type="button" data-confirm="'+esc(o.id)+'">Confirm paid pickup</button>')+'</div></div>').join(''):'<p class="empty">'+(demo?'Prepare a pre-order from a demo stall to try its receipt flow.':'Your shared listings’ pre-orders appear here. A seller confirms each paid pickup from the browser used to publish the listing.')+'</p>';
- el('export').disabled=!r.length;
+ el('order-list').innerHTML=orders.length?orders.map(o=>'<div class="receipt"><div class="actions"><div><strong>'+productMarkup({en:o.en,ar:o.ar||allListings().find(x=>x.id===o.listing)?.ar})+'</strong><p class="hint">'+esc(o.shop)+' · '+o.qty+(o.qty===1?' unit · Ref ':' units · Ref ')+esc(o.id.slice(0,8))+'</p></div><b>AED '+amount(o.total)+'</b></div><div class="actions mt"><span class="chip '+(o.status==='paid'?'green':'gold')+'">'+(o.status==='paid'?'Paid pickup':o.status==='requested'?'Requested':o.status==='expired'?'Expired':'Cancelled')+'</span>'+(o.status!=='requested'?'':seller.hold(o)+'<button class="button small" type="button" data-confirm="'+esc(o.id)+'">Confirm paid pickup</button>')+'</div></div>').join(''):'<p class="empty">'+(demo?'Prepare a pre-order from a demo stall to try its receipt flow.':'Your shared orders appear here after you sign in. Confirm only after payment and pickup.')+'</p>';
+ el('export').disabled=!r.length;seller.ledger();
 }
 el('order-list').onclick=async e=>{
- const b=e.target.closest('[data-confirm]');if(!b)return;const oid=b.dataset.confirm;b.disabled=true;
- try{if(mode==='demo'){local=loadDemo();const order=local.orders.find(o=>o.id===oid);const l=allListings().find(x=>x.id===order?.listing);if(!order||!l)throw Error('Order unavailable.');if(order.status!=='paid'){if(l.stock<order.qty)throw Error('There is insufficient stock for this pickup.');const changed={...local,orders:local.orders.map(o=>o.id===oid?{...o,status:'paid',paidAt:new Date().toISOString()}:o)};if(!save(localKey,changed))throw Error('Browser storage is unavailable.');local=changed;}}
- else{await send({action:'confirm',id:oid});await sync();}drawLedger();notice('Paid pickup recorded.');}catch(err){notice(err.message);}finally{b.disabled=false;}
+ const b=e.target.closest('[data-confirm],[data-cancel]');if(!b)return;const cancel=!!b.dataset.cancel,oid=b.dataset.confirm||b.dataset.cancel;b.disabled=true;
+ try{if(mode==='demo'){local=loadDemo();const order=local.orders.find(o=>o.id===oid);const l=allListings().find(x=>x.id===order?.listing);if(!order||!l)throw Error('Order unavailable.');if(order.status!=='paid'){if(!ShopHeld(order))throw Error('Hold expired or unavailable.');const changed={...local,orders:local.orders.map(o=>o.id===oid?{...o,status:cancel?'cancelled':'paid',paidAt:cancel?null:new Date().toISOString()}:o)};if(!save(localKey,changed))throw Error('Browser storage is unavailable.');local=changed;}}
+ else{await send({action:cancel?'cancel':'confirm',id:oid});await sync();}drawLedger();notice(cancel?'Hold released.':'Paid pickup recorded.');}catch(err){notice(err.message);}finally{b.disabled=false;}
 };
-el('live-ledger').onclick=()=>{mode='shared';drawLedger();sync();};el('demo-ledger').onclick=()=>{mode='demo';drawLedger();};el('export').onclick=()=>csv('qafilah-'+mode+'-receipts.csv',[['reference','stall','product','quantity','gross AED','paid UTC'],...ledgerOrders().filter(o=>o.status==='paid').map(o=>[o.id,o.shop,o.en,o.qty,o.total,o.paidAt])]);
+el('live-ledger').onclick=()=>{mode='shared';drawLedger();sync();};el('demo-ledger').onclick=()=>{mode='demo';drawLedger();};el('export').onclick=()=>csv('qafilah-'+mode+'-receipts.csv',[locale.rtl()?['المرجع','البسطة','المنتج','الكمية','الإجمالي بالدرهم','وقت الدفع بالتوقيت العالمي']:['reference','stall','product','quantity','gross AED','paid UTC'],...ledgerOrders().filter(o=>o.status==='paid').map(o=>[o.id,locale.local(o.shop),locale.rtl()?(o.ar||allListings().find(x=>x.id===o.listing)?.ar||locale.t(o.en)):o.en,o.qty,o.total,o.paidAt])]);
 el('hero-action').onclick=()=>go(pageText[page][5]);document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>go(b.dataset.view));window.addEventListener('hashchange',()=>display(location.hash.slice(1),true));window.addEventListener('storage',e=>{if(e.key===localKey){local=loadDemo();if(page==='market')drawMarket();if(page==='ledger')drawLedger();}});window.addEventListener('pagehide',stopGPS);
 window.addEventListener('qafilah:review',event=>{
  const d=event.detail, parsed=catalog.parse(d.transcript);el('transcript').value=d.transcript;
@@ -474,11 +489,19 @@ window.addEventListener('qafilah:review',event=>{
  if(d.review?.state==='closed'){inboxDraft=null;el('listing-form').hidden=true;el('draft-empty').hidden=false;notice('This draft was closed. Open the latest WhatsApp review link.');return;}
  if(d.review?.state==='published'){inboxReceipt=d.privateToken;inboxDraft=null;mode='shared';go('ledger');sync();notice('Your offer is published. This private link can manage its pickups.');return;}
  if(d.review){parsed.lat=d.review.lat;parsed.lon=d.review.lon;if(d.draft?.place)parsed.place=d.draft.place;}
- parsed.shop=d.draft?.shop||parsed.shop;parsed.verifiedPin=!!d.review;setDraft(parsed,'WhatsApp');if(d.review&&d.privateToken){inboxDraft={token:d.privateToken,version:d.review.version};el('consent').checked=false;}
+ parsed.shop=d.draft?.shop||parsed.shop;parsed.verifiedPin=!!d.review;setDraft(parsed,'WhatsApp');seller.inbox(d.photo);if(d.review&&d.privateToken){inboxDraft={token:d.privateToken,version:d.review.version};el('consent').checked=false;}
  el('phone').value=d.phone||'';el('visibility').value='shared';el('visibility').dispatchEvent(new Event('change'));el('voice-state').textContent='WhatsApp draft received';
 });
-const voice=QafilahVoice({setDraft,getItems:()=>el('listing-form').hidden?[]:drafting.map((d,i)=>({en:el('en-'+i).value,ar:el('ar-'+i).value,qty:el('qty-'+i).value?Number(el('qty-'+i).value):null,price:el('price-'+i).value?Number(el('price-'+i).value):null,unit:el('unit-'+i).value}))});
+const voice=QafilahVoice({setDraft,getItems:()=>el('listing-form').hidden?[]:drafting.map((d,i)=>({en:el('en-'+i).value,ar:el('ar-'+i).value,qty:el('qty-'+i).value?Number(el('qty-'+i).value):null,price:el('price-'+i).value?Number(el('price-'+i).value):null,unit:readUnit(i)}))});
 const community=QafilahCommunity({headers:apiHeaders,online:()=>connected});
 window.addEventListener('pagehide',()=>voice.stop());
+const seller=SellerDesk({
+ get mode(){return mode;},get page(){return page;},get local(){return local;},get remote(){return remote;},get canPublish(){return !!inboxDraft;},
+ allListings,ledgerOrders,send,sync,drawLedger,drawMarket,reviewFields,checkAI,studioError,
+ update(id,available,paused){local=loadDemo();const old=local.listings.find(l=>l.id===id);if(!old)return;
+ const reserved=local.orders.filter(o=>o.listing===id&&(o.status==='paid'||ShopHeld(o))).reduce((n,o)=>n+o.qty,0);
+ const next={...local,listings:local.listings.map(l=>l.id===id?{...l,qty:available+reserved,paused}:l)};
+ if(!save(localKey,next))throw Error('offline');local=next;}
+});
 dec();setStatus();display(location.hash.slice(1));sync();if(!staticPreview){let lastUpdate=Date.now();setInterval(()=>{const delay=connected&&(page==='ledger'||page==='community')?3500:15000;if(!document.hidden&&Date.now()-lastUpdate>=delay){lastUpdate=Date.now();sync();}},1000);window.addEventListener('focus',()=>{if(!document.hidden)sync();});}
 })();

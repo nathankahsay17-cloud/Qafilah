@@ -1,1 +1,144 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qafilah | Walkthrough</title><link rel="stylesheet" href="workspace.css"><style>.guide{max-width:980px;margin:auto;padding:30px 18px}.guide video{width:100%;border-radius:9px;background:#163e34;display:block}.guide h1{font-size:2.1rem;margin:20px 0 9px}.guide p{color:var(--sub);margin:8px 0 16px}</style></head><body><main class="guide"><a class="button" href="index.html">Open Qafilah</a><h1>Qafilah walkthrough</h1><p>A Liwa grower sends a voice note, checks her bilingual listing and corrects the quantity. Follow a visitor along the route as she finds the stall, arranges a pickup and later uses the grower’s QR label to order again.</p><video controls playsinline preload="metadata" poster="media/demo-poster.jpg"><source src="media/demo.mp4" type="video/mp4"><track kind="captions" src="media/demo.vtt" srclang="en" label="English"></video><p>The film illustrates the WhatsApp conversation and handoff. The browser demo lets you try the listing, order draft and pickup confirmation with sample data. A live WhatsApp connection and AI analysis require a configured server.</p><div class="actions"><a class="button" href="media/demo.mp4" download>Download video</a><a class="button" href="media/demo.vtt" download>Download captions</a></div></main></body></html>
+<!doctype html>
+<html lang="en" data-site="qafilah">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qafilah | Walkthrough</title>
+<link rel="stylesheet" href="workspace.css">
+<link rel="stylesheet" href="locale/rtl.css">
+<style>
+.guide{max-width:1060px;margin:auto;padding:24px clamp(14px,4vw,42px) 54px}
+.guide-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.guide video{display:block;width:100%;height:auto;background:#132e28;border-radius:12px;scroll-margin-top:10px}
+.guide h1{font-size:clamp(1.85rem,4vw,2.5rem);margin:22px 0 10px}.guide h2{font-size:1.26rem;margin:22px 0 12px}
+.guide p{font-size:1rem;line-height:1.55;color:var(--sub);max-width:86ch;margin:6px 0 18px}
+.guide .length{font-size:.88rem;display:inline-block;font-variant-numeric:tabular-nums;background:#e8ede4;color:#245343;letter-spacing:.01em;padding:6px 10px;border-radius:6px;vertical-align:middle;margin-inline-start:10px}
+.guide .chapter-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+html .guide #chapters button{margin:0;display:flex;align-items:center;gap:10px;color:#214839;background:#fff;border:1px solid #d6ded5;border-radius:9px;text-align:start;min-height:47px;font-size:.9rem;line-height:1.35;padding:9px 12px;font-weight:600;cursor:pointer}
+.guide #chapters time{font-size:.85rem;min-width:4ch;font-variant-numeric:tabular-nums;font-weight:700;color:#795c22}
+html .guide #chapters button:hover{background:#e7eee5}html .guide #chapters button[aria-current]{background:#154f42;color:white}
+.guide #chapters button[aria-current] time{color:#f1d49c}
+.guide .downloads{display:flex;flex-wrap:wrap;gap:10px}
+.guide a:focus-visible,.guide button:focus-visible{outline:3px solid #a97429;outline-offset:3px}
+.guide p.footnote{font-size:.94rem;margin:18px 0 16px}
+@media(max-width:820px){.guide .chapter-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.guide .chapter-links{grid-template-columns:1fr}.guide .downloads>a{width:100%;justify-content:center}.guide .length{margin-inline-start:5px}}
+
+</style>
+<script src="locale/ar.js"></script><script src="locale/language.js"></script>
+</head>
+<body>
+<main class="guide">
+<div class="guide-nav"><a class="button" href="index.html">Open Qafilah</a><button type="button" id="language-switch" lang="ar" dir="rtl" aria-label="التبديل إلى العربية"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg><span>العربية</span></button></div>
+<h1><span>Qafilah walkthrough</span><span dir="ltr" class="length">4:30</span></h1>
+<p>A Liwa grower turns one voice note into two bilingual offers. Follow a visitor from the route map to a paid pickup, then see how a QR label brings her back.</p>
+<video id="film" aria-label="Qafilah walkthrough" controls playsinline preload="metadata" poster="media/demo-poster.jpg" style="aspect-ratio:16/9">
+  <source id="picture" src="media/demo.mp4" type="video/mp4">
+  <track id="subtitles" kind="captions" src="media/demo.vtt" srclang="en" label="English">
+  <track kind="captions" src="locale/ar.vtt" srclang="ar" label="العربية">
+  <a href="media/demo.mp4">Watch the full MP4</a>
+</video>
+<p id="seek-status" role="status" hidden></p>
+<h2>Jump to a chapter</h2>
+<nav class="chapter-links" id="chapters" aria-label="Jump to a chapter">
+  <button type="button" data-time="0.0"><time dir="ltr">0:00</time> <span>Meet the grower</span></button>
+  <button type="button" data-time="24.708"><time dir="ltr">0:25</time> <span>Arabic voice note</span></button>
+  <button type="button" data-time="42.5"><time dir="ltr">0:43</time> <span>Vendor studio</span></button>
+  <button type="button" data-time="54.458"><time dir="ltr">0:54</time> <span>AI listing and photo</span></button>
+  <button type="button" data-time="78.958"><time dir="ltr">1:19</time> <span>Correct the offer</span></button>
+  <button type="button" data-time="100.583"><time dir="ltr">1:41</time> <span>WhatsApp pickup pin</span></button>
+  <button type="button" data-time="121.75"><time dir="ltr">2:02</time> <span>Route map</span></button>
+  <button type="button" data-time="151.042"><time dir="ltr">2:31</time> <span>Pre-order</span></button>
+  <button type="button" data-time="161.333"><time dir="ltr">2:41</time> <span>Shared stock</span></button>
+  <button type="button" data-time="179.375"><time dir="ltr">2:59</time> <span>Paid pickup</span></button>
+  <button type="button" data-time="188.625"><time dir="ltr">3:09</time> <span>Demand forecast</span></button>
+  <button type="button" data-time="211.083"><time dir="ltr">3:31</time> <span>The grower’s story</span></button>
+  <button type="button" data-time="246.542"><time dir="ltr">4:07</time> <span>Scan and reorder</span></button>
+</nav>
+<p class="footnote">The two browser sessions share a test market. AI replies and sales data are simulated. The WhatsApp conversation and handoff are illustrated.</p>
+<div class="downloads">
+  <a id="download" class="button" href="media/demo.mp4" download>Download video</a>
+  <a id="caption-file" class="button" href="media/demo.vtt" download>Download English captions</a>
+  <a class="button" href="locale/ar.vtt" download>Download Arabic captions</a>
+</div>
+</main>
+<script>SiteLanguage.prepare()</script>
+<script src="locale/captions.js"></script>
+<script>
+(() => {
+  const video = document.getElementById('film');
+  const buttons = Array.from(document.querySelectorAll('#chapters [data-time]'));
+  const status = document.getElementById('seek-status');
+  const url = document.getElementById('picture').src;
+  let version = 0, file, objectURL;
+  function note(text) {
+    status.textContent = text;
+    status.hidden = !text;
+  }
+  function highlight() {
+    const time = video.currentTime + 0.01;
+    const chosen = buttons.filter(b => Number(b.dataset.time) <= time).pop();
+    for (const b of buttons) {
+      if (b === chosen) b.setAttribute('aria-current', 'true');
+      else b.removeAttribute('aria-current');
+    }
+  }
+  function playFrom(target, id) {
+    if (version !== id) return;
+    note('');
+    video.currentTime = target;
+    video.play().catch(() => video.focus());
+    highlight();
+  }
+  async function seek(button) {
+    const id = ++version;
+    const target = Number(button.dataset.time);
+    if (video.getBoundingClientRect().top < 0) video.scrollIntoView({block:'start'});
+    try {
+      if (video.readyState < 1) {
+        await new Promise((resolve, reject) => {
+          video.addEventListener('loadedmetadata', resolve, {once:true});
+          video.addEventListener('error', reject, {once:true});
+          if (video.error) reject(video.error);
+        });
+      }
+      if (id !== version) return;
+      const canSeek = target === 0 || (video.seekable.length && video.seekable.end(video.seekable.length-1) >= target);
+      if (!canSeek && !objectURL && /^https?:$/.test(location.protocol)) {
+        note('Loading the video for chapter playback…');
+        file ??= fetch(url).then(r => {
+          if (!r.ok) throw Error('Video unavailable');
+          return r.blob();
+        });
+        const data = await file;
+        if (id !== version) return;
+        objectURL = URL.createObjectURL(new Blob([data], {type:'video/mp4'}));
+        video.src = objectURL;
+        video.load();
+      }
+      if (video.readyState >= 1) playFrom(target,id);
+      else video.addEventListener('loadedmetadata', () => playFrom(target,id), {once:true});
+    } catch {
+      if (id !== version) return;
+      file = null;
+      note('Open the video download to play this chapter.');
+    }
+  }
+  video.addEventListener('timeupdate',highlight);
+  video.addEventListener('error',()=>note('Open the video download to play this chapter.'));
+  for (const button of buttons) button.addEventListener('click', () => seek(button));
+  highlight();
+  const chapter = Number(new URLSearchParams(location.search).get('chapter'));
+  const first = buttons[chapter-1];
+  if (first) {
+    const focusChapter = () => {
+      video.currentTime = Number(first.dataset.time);
+      highlight();
+    };
+    if (video.readyState >= 1) focusChapter();
+    else video.addEventListener('loadedmetadata',focusChapter,{once:true});
+  }
+})();
+
+</script>
+</body>
+</html>

@@ -1014,6 +1014,7 @@
   function storyURL(grower = "mezairaa", pageURL = document.baseURI) {
     const url = new URL("story.html", httpURL(pageURL));
     url.searchParams.set("grower", grower);
+    if (globalThis.SiteLanguage?.rtl()) url.searchParams.set("lang", "ar");
     return url.href;
   }
   function encode(address) {

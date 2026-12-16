@@ -1,0 +1,7 @@
+*.vtt text eol=lf
+*.js.map -text
+*.mp4 binary
+*.mp3 binary
+*.webp binary
+*.jpg binary
+*.png binary

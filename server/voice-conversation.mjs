@@ -1,6 +1,6 @@
 import {extractDraft,replyAudio,replyText,transcribeAudio} from './provider.mjs';
 import {intentFor,readyItems,reviewMessage,validPin} from './spoken-review.mjs';
-import {handleMarket} from './market.mjs';
+import {handleMarket,expire} from './market.mjs';
 const DAY=86400000, JOURNAL=7*DAY, enc=new TextEncoder();
 const hex=data=>Array.from(new Uint8Array(data),b=>b.toString(16).padStart(2,'0')).join('');
 export const digest=async s=>hex(await crypto.subtle.digest('SHA-256',enc.encode(s)));
@@ -9,7 +9,7 @@ async function mac(secret,scope,s) {
  return hex(await crypto.subtle.sign('HMAC',key,enc.encode('qafilah/'+scope+'/v1/'+s)));
 }
 const reviewToken=(secret,mid)=>mac(secret,'review',mid);
-const sellerKey=(secret,phone)=>mac(secret,'seller',phone);
+export const sellerKey=(secret,phone)=>mac(secret,'seller',phone);
 const listingIds=(token,n)=>Promise.all(Array.from({length:n},(_,i)=>digest(token+'/listing/'+i)));
 const error=(message,status)=>Object.assign(new Error(message),{status});
 const rowsql='SELECT d.mid,d.phone,d.transcript,d.items,d.expires,v.lat,v.lon,v.state,v.version,v.disclosed,v.spoken FROM q_drafts d LEFT JOIN q_voice_reviews v ON v.mid=d.mid ';
@@ -41,6 +41,7 @@ async function deliver(turn,db,config,fetcher) {
    const reviewed=record(await db.prepare(rowsql+'WHERE d.mid=? AND d.phone=?').bind(turn.draft_mid,turn.phone).first());
    if(reviewed?.state==='review'&&reviewed.version===turn.version){
     const summary=(reviewed.draft?.items||[]).map(i=>i.en+' · '+(i.qty??'quantity needed')+' '+(i.unit||'units')+' · '+(i.price==null?'price needed':'AED '+i.price+' per '+(i.unit||'unit'))).join('\n');
+    if(reviewed.draft?.hasPhoto)body+='\nYour photo will appear with the first product.';
     if(summary)body+='\n'+summary;
     if(turn.prompt)body+='\nSaying “Publish” makes your WhatsApp number and exact pickup location public with this offer.';
     else if(!validPin(reviewed.lat,reviewed.lon))body+='\nShare the exact pickup pin using WhatsApp’s location attachment.';
@@ -61,9 +62,11 @@ async function deliver(turn,db,config,fetcher) {
 }
 // Publication and the conversation transition are one D1/SQLite transaction. IDs never depend on delivery attempts.
 async function insertListings(db,r,config,rows,token) {
- const owner=await digest(await sellerKey(config.WA_APP_SECRET,r.phone)),ids=await listingIds(token,rows.length),at=new Date().toISOString();
+ const owner=await digest((config.lookupOwner?.(r.phone)||await sellerKey(config.WA_APP_SECRET,r.phone))),ids=await listingIds(token,rows.length),at=new Date().toISOString();
  const insert='INSERT INTO q_listings(id,owner,shop,en,ar,unit,cents,qty,place,lat,lon,phone,at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)';
- return {ids,ops:rows.map((i,index)=>db.prepare(insert).bind(ids[index],owner,i.shop,i.en.trim(),i.ar.trim(),i.unit.trim(),Math.round(i.price*100),i.qty,i.place,i.lat,i.lon,r.phone,at))};
+ const ops=rows.map((i,index)=>db.prepare(insert).bind(ids[index],owner,i.shop,i.en.trim(),i.ar.trim(),i.unit.trim(),Math.round(i.price*100),i.qty,i.place,i.lat,i.lon,r.phone,at));
+ if(r.draft?.hasPhoto)ops.push(db.prepare('INSERT OR IGNORE INTO q_photos SELECT ?,jpeg FROM q_inbox_photos WHERE mid=?').bind(ids[0],r.mid));
+ return {ids,ops};
 }
 function replaceDraft(db,r) {
  return [db.prepare('UPDATE q_drafts SET items=? WHERE mid=?').bind(JSON.stringify(r.draft),r.mid),
@@ -87,7 +90,7 @@ export async function processNote(m,db,config,fetcher) {
   const action=intentFor(transcript,r?.draft?.items||[]),ops=[];
   let mid=r?.mid||null,version=r?.version||0,voice=m.type==='audio'||!!r?.spoken,notice={reply:'',prompt:0};
   const review=(lead='')=>reviewMessage(r,lead);
-  const initial=!r&&m.type!=='location'&&action.kind!=='publish'&&action.kind!=='cancel';
+  const initial=!r&&m.type!=='image'&&m.type!=='location'&&action.kind!=='publish'&&action.kind!=='cancel';
   if(initial||(action.kind==='new'&&m.type!=='location')){
    if(r?.state==='review')ops.push(db.prepare("UPDATE q_voice_reviews SET state='closed',version=version+1,disclosed=0 WHERE mid=?").bind(r.mid));
    const token=await reviewToken(config.WA_APP_SECRET,m.id);
@@ -103,14 +106,22 @@ export async function processNote(m,db,config,fetcher) {
   else if(m.type==='location'){
    if(!validPin(m.lat,m.lon))notice=review('الموقع خارج منطقة التجربة. أرسل دبوس الاستلام الصحيح في الظفرة.');
    else{r.lat=m.lat;r.lon=m.lon;r.version=++version;r.spoken=+voice;r.draft ||= {place:null,items:[]};r.draft.place=m.name||r.draft.place||'Shared pickup pin';ops.push(...replaceDraft(db,r));notice=review('وصل دبوس الاستلام.');}
+  }else if(m.type==='image'&&config.loadImage){
+   if(!r.draft?.items?.length)notice=review('أكمل تفاصيل منتجك أولًا.');
+   else{
+    const jpeg=await config.loadImage(m.mediaId);
+    r.draft.hasPhoto=true;r.version=++version;r.spoken=+voice;
+    ops.push(db.prepare('INSERT OR REPLACE INTO q_inbox_photos(mid,jpeg) VALUES(?,?)').bind(r.mid,jpeg),...replaceDraft(db,r));
+    notice=review('وصلت صورة المنتج الأول.');
+   }
   }else if(action.kind==='correct'&&r.draft?.items?.[action.index]){
    r.draft.items[action.index][action.field]=action.val;r.version=++version;r.spoken=+voice;ops.push(...replaceDraft(db,r));notice=review('تم، عدّلت العرض.');
   }else if(action.kind==='publish'){
    if(!r.disclosed||!readyItems(r.draft?.items)||!validPin(r.lat,r.lon)||!/^[1-9]\d{7,14}$/.test(r.phone))notice=review('بعدنا ما نشرنا. راجع التفاصيل أول.');
    else{
-    const token=await reviewToken(config.WA_APP_SECRET,r.mid), rows=r.draft.items.map(i=>({...i,shop:'Local family stall',place:r.draft.place||'Shared pickup pin',lat:r.lat,lon:r.lon}));
+    const token=await reviewToken(config.WA_APP_SECRET,r.mid), rows=r.draft.items.map(i=>({...i,shop:r.draft.shop||config.lookupName?.(r.phone)||'Local family stall',place:r.draft.place||'Shared pickup pin',lat:r.lat,lon:r.lon}));
     ops.push(...(await insertListings(db,r,config,rows,token)).ops,db.prepare("UPDATE q_voice_reviews SET state='published',version=version+1,disclosed=0 WHERE mid=?").bind(mid));
-    version++;notice.reply='تم نشر عرضك. الزوار يقدرون يشوفون واتسابك ودبوس الاستلام ويتواصلون وياك.';
+    version++;notice.reply='تم نشر عرضك. الزوار يقدرون يشوفون واتسابك ودبوس الاستلام ويتواصلون وياك. أرسل «تنبيه» لتلقّي إشعارات الطلبات أو «توقف» لإلغائها. Reply NOTIFY for order alerts, STOP to opt out.';
    }
   }else if(action.kind==='cancel'){ops.push(db.prepare("UPDATE q_voice_reviews SET state='closed',version=version+1,disclosed=0 WHERE mid=?").bind(mid));version++;notice.reply='تم إلغاء المسودة.';}
   else notice=review(action.kind==='ambiguous'?'حدّد اسم المنتج والتعديل المطلوب في كل مرة.':'هذي آخر تفاصيل مسودتك.');
@@ -128,17 +139,18 @@ export async function privateReview(db,config,input) {
  if(!r)throw error('This review link has expired or is invalid.',404);
  if(!input.action){
   const result={transcript:r.transcript,draft:r.draft,phone:r.phone};
+  if(r.draft?.hasPhoto)result.photo=(await db.prepare('SELECT jpeg FROM q_inbox_photos WHERE mid=?').bind(r.mid).first())?.jpeg;
   if(r.state){result.review={state:r.state,version:r.version,lat:r.lat,lon:r.lon,ids:await listingIds(token,8)};}
   return result;
  }
- if(input.action==='orders'||input.action==='confirm'){
+ if(['orders','confirm','cancel'].includes(input.action)){await expire(db);
   if(r.state!=='published'||!config.WA_APP_SECRET)throw error('This private review has no published orders.',403);
   const ids=await listingIds(token,r.draft?.items?.length||0);
   const orders=ids.length?(await db.prepare('SELECT o.id,o.listing,o.qty,o.cents,o.status,o.at,o.paid_at AS paidAt,l.shop,l.en FROM q_orders o JOIN q_listings l ON l.id=o.listing WHERE l.id IN ('+ids.map(()=>'?').join(',')+') ORDER BY o.at DESC LIMIT 150').bind(...ids).all()).results:[];
   if(input.action==='orders')return {ids,orders:orders.map(o=>({...o,total:o.cents*o.qty/100}))};
   // The bearer of this private draft may confirm pickups from this offer only.
   if(!orders.some(o=>o.id===input.id))throw error('This order belongs to another offer.',403);
-  const req=new Request('https://private.invalid/api/market',{method:'POST',headers:{Authorization:'Bearer '+await sellerKey(config.WA_APP_SECRET,r.phone)},body:JSON.stringify({action:'confirm',id:input.id})});
+  const req=new Request('https://private.invalid/api/market',{method:'POST',headers:{Authorization:'Bearer '+(config.lookupOwner?.(r.phone)||await sellerKey(config.WA_APP_SECRET,r.phone))},body:JSON.stringify({action:input.action,id:input.id})});
   const response=await handleMarket(req,db),result=await response.json();if(!response.ok)throw error(result.error,response.status);return result;
  }
  if(input.action!=='publish'||input.consent!==true||!config.WA_APP_SECRET)throw error('Approve sharing the contact number and exact pickup pin.',400);
@@ -150,6 +162,7 @@ export async function privateReview(db,config,input) {
   const rows=input.listings;
   const items=Array.isArray(rows)?rows.map(i=>i&&({...i,price:Number.isSafeInteger(i.cents)?i.cents/100:null})):null;
   if(!readyItems(items)||items.some(i=>!validPin(i.lat,i.lon)||i.phone!==r.phone||typeof i.place!=='string'||!i.place.trim()||i.place.length>90||typeof i.shop!=='string'||!i.shop.trim()||i.shop.length>80)||!/^[1-9]\d{7,14}$/.test(r.phone))throw error('Check the products, original WhatsApp number and pickup coordinates.',400);
+  if(input.removePhoto&&latest.draft)latest.draft.hasPhoto=false;
   const {ids,ops}=await insertListings(db,latest,config,items,token),first=items[0];
   const draft={place:first.place,items:items.map(({en,ar,qty,price,unit})=>({en,ar,qty,price,unit}))};
   const fence='INSERT INTO q_voice_turns(mid,phone,draft_mid,version,reply,voice,prompt,expires) VALUES((SELECT CASE WHEN lock_id=? AND lock_until>? THEN ? END FROM q_voice_senders WHERE phone=?),?,?,?,\'\',0,0,?)';

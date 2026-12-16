@@ -13,7 +13,7 @@ test('shared listings, seller-only confirmation, stock bounds and repeat request
   assert.equal((await call(token,{action:'publish',consent:true,listings:[r]})).status,201);
   assert.equal((await call(other,{action:'publish',consent:true,listings:[r]})).status,409);
   const order={action:'order',id:oid,listing:lid,qty:2};assert.equal((await call(other,order)).status,201);assert.equal((await call(other,order)).status,200);
-  const second={...order,id:crypto.randomUUID(),qty:1};assert.equal((await call(other,second)).status,201);
+  const second={...order,id:crypto.randomUUID(),qty:1};assert.equal((await call(other,second)).status,409);
   assert.equal((await (await call(other)).json()).orders.length,0);
   assert.equal((await call(other,{action:'confirm',id:oid})).status,403);
   assert.equal((await (await call(token)).json()).stats.cents,0);
