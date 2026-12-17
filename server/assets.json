@@ -3,8 +3,8 @@
   "files": [
     [
       "public/pilot/locale/ar.vtt",
-      "72dac27338e4c41e1486d9c6c8df99fb9bb8144b566b2a041acc745178aa69a1",
-      9051
+      "b9ad354c61ca91b0392e79303116a419f300d95a40c645af27124f41c9bdabaf",
+      9685
     ],
     [
       "public/pilot/map/leaflet/images/layers-2x.png",
@@ -58,8 +58,8 @@
     ],
     [
       "public/pilot/media/Qafilah_Walkthrough.vtt",
-      "c7abf8e781166861eb329af89a96d3ed37db103a6e631091286232d720ca3d08",
-      6873
+      "5e36e93983cfcafdfd1e44219ebdc4ffe3fae2715eda0966194b1d1bddc523e3",
+      7347
     ],
     [
       "public/pilot/media/batch-offer.mp3",
@@ -78,13 +78,13 @@
     ],
     [
       "public/pilot/media/demo.mp4",
-      "948db8b70f6133279604c63835505ea8dc0d573216c733310fac6320ca39fa30",
-      57557547
+      "9ae162ceff67003e86711eb2f7c2f191b3dfc07429a35ecd763c13c01f0e99d6",
+      60008560
     ],
     [
       "public/pilot/media/demo.vtt",
-      "c7abf8e781166861eb329af89a96d3ed37db103a6e631091286232d720ca3d08",
-      6873
+      "5e36e93983cfcafdfd1e44219ebdc4ffe3fae2715eda0966194b1d1bddc523e3",
+      7347
     ],
     [
       "public/pilot/media/heritage-ar.mp3",

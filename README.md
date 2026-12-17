@@ -4,17 +4,17 @@
 
 A grower in Liwa can turn an Arabic voice note into an offer that visitors can find on a map. Qafilah lets the seller correct the quantity, choose a pickup point and approve what goes public. The QR label on the box helps customers find the same grower again.
 
-### [▶ Watch the full walkthrough · 4:30](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/guide.html)
+### [▶ Watch the full walkthrough · 4:48](public/pilot/media/demo.mp4?raw=true)
 
-[![Play the Qafilah film with chapter navigation and captions](readme-video.jpg)](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/guide.html)
+<a href="public/pilot/media/demo.mp4?raw=true"><img src="qafilah-play.png" width="100%" alt="Play the full Qafilah walkthrough with chapters and captions (4:48)"></a>
 
-**[Try the demo in English](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/index.html?lang=en)** · **[جرّب النسخة العربية](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/index.html?lang=ar)** · [شاهد الشرح بالعربية](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/guide.html?lang=ar) · [Download the MP4](public/pilot/media/demo.mp4?raw=true)
+[Download the MP4](public/pilot/media/demo.mp4?raw=true)
 
-[0:54 AI listing and photo](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/guide.html?chapter=4) · [1:41 WhatsApp pickup pin](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/guide.html?chapter=6) · [2:02 Route map](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/guide.html?chapter=7) · [2:41 Shared stock](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/guide.html?chapter=9) · [3:31 The grower’s story](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/guide.html?chapter=12) · [4:07 Scan and reorder](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/guide.html?chapter=13)
+**At 4:19** a visitor in Dubai scans the box again. She previews a WhatsApp enquiry for two boxes, the total cost and the arrival date. Only the visitor can send it. The enquiry leaves stock and sales unchanged.
 
-The film shows the working interface with sample offers, simulated AI results and a demonstration sale. The WhatsApp conversation is illustrated. The demo links above open a static copy of the `main` branch. For accounts and private integrations, run the server below.
+The film shows the working interface with sample offers, simulated AI results and a demonstration sale. The WhatsApp conversation is illustrated. For accounts and private integrations, run the server below.
 
-**[Start](#run-locally) · [Market walkthrough](#try-the-market) · [OpenAI](#connect-openai) · [Hosting](#host-the-server) · [WhatsApp](#connect-whatsapp-business) · [Seller commands](#sell-through-whatsapp) · [Troubleshooting](#troubleshooting)**
+**[Review a seller’s offer, ask about delivery and verify a repeat pickup](proof/README.md)** · No API key required.
 
 ## Run locally
 
@@ -110,7 +110,8 @@ Paste either offer into **Offer or transcript**.
 2. Open **Vendor studio** and choose **Hear the 15-box offer**. Listen to the Arabic readback, select **Say “Make that 12 boxes”**, review the corrected quantity and select **Say “Publish”**. The example shows 12 boxes of Khalas dates at AED 25 each.
 3. Open **Community pilots** and select **Reserve the sixth portion**. The regag batch reaches its minimum reservation threshold. Select **Confirm this batch** to demonstrate the cook's approval before preparation.
 4. Open **The grower’s story** to hear an illustrative Arabic recording with English captions. Explore the QR label, current stock and reorder flow, or print the label for a date box.
-5. Return to **Route market**, select a stall and prepare a pre-order. In **Sales ledger**, switch to **Demo orders** and confirm the pickup and payment. The receipt records household income only after seller confirmation. Export the receipts to CSV.
+5. On the grower story page, select **Ask about delivery**. Choose a product, city and quantity. Preview the request in English or Arabic. For a shared listing the app checks stock again and prepares a WhatsApp link. The visitor must send it. The farm decides whether to deliver and what to charge. A sample listing only previews the text.
+6. Return to **Route market**, select a stall and prepare a pre-order. In **Sales ledger**, switch to **Demo orders** and confirm the pickup and payment. The receipt records household income only after seller confirmation. Export the receipts to CSV.
 
 ## Host the server
 

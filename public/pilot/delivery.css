@@ -1,0 +1,11 @@
+#delivery{margin:18px 0;padding:18px;background:#f3f6ed;border:1px solid #d8e1d4;border-radius:16px;color:#173e33}
+#delivery[hidden],#delivery [hidden]{display:none!important}
+#delivery h3{margin:0;font-size:1.18rem}#delivery p{font-size:.93rem;margin:6px 0 12px;line-height:1.55}
+#delivery .delivery-fields{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(78px,.65fr);gap:12px;margin:8px 0 16px}
+#delivery label{min-width:0;font-size:.88rem;font-weight:650}#delivery select,#delivery input{font:inherit;font-size:1rem;font-weight:450;margin-top:6px;width:100%;min-width:0;padding:11px 9px;background:white;color:#173e33;border:1px solid #c8d7ca;border-radius:9px}
+#delivery .delivery-card{border-radius:12px;background:white;border:1px solid #d9e2d6;padding:14px;margin-top:14px;overflow-wrap:anywhere}
+#delivery .delivery-card p{margin:0 0 10px}#delivery .delivery-card small{display:block;margin-bottom:12px;color:#5e6e64}
+#delivery .button{white-space:normal;max-width:100%}#delivery [role=status]{font-weight:600;margin:10px 0 0}#delivery [role=status]:empty{display:none}
+#delivery form{padding-top:12px}#delivery .delivery-caption{font-size:.84rem;color:#536656}
+@media(max-width:580px){#delivery .delivery-fields{grid-template-columns:minmax(0,1fr) 90px}#delivery label:first-child{grid-column:1/-1}#delivery{padding:14px}}
+@media print{#delivery{display:none!important}}
