@@ -12,10 +12,9 @@ A grower in Liwa can turn an Arabic voice note into an offer that visitors can f
 
 **At 4:19** a visitor in Dubai scans the box again. She previews a WhatsApp enquiry for two boxes, the total cost and the arrival date. Only the visitor can send it. The enquiry leaves stock and sales unchanged.
 
-The film shows the working interface with sample offers, simulated AI results and a demonstration sale. The WhatsApp conversation is illustrated. For accounts and private integrations, run the server below.
+The film shows the working interface with sample offers, simulated AI results and a demonstration sale. The WhatsApp conversation is illustrated. The demo links above open a static copy of the `main` branch. For accounts and private integrations, run the server below.
 
 **[Review a seller’s offer, ask about delivery and verify a repeat pickup](proof/README.md)** · No API key required.
-
 ## Run locally
 
 1. Download the repository with **Code → Download ZIP**, then extract it. Install [Node.js 24](https://nodejs.org/en/download) on macOS, Windows or Linux.
