@@ -42,7 +42,7 @@
    [/^Product (\d+)$/,(_,n)=>'المنتج '+n],
    [/^Use suggested AED (.+)$/,(_,a)=>'استخدم السعر المقترح ('+a+' درهم)'],
    [/^(.+) · (\d+) items?$/,(_,o,n)=>t(o)+' · '+(n==='1'?'منتج واحد':n==='2'?'منتجان':n+' منتجات')],
-   [/^Check any wording the catalogue could not match — ([\s\S]+)$/,(_,text)=>'راجع الكلمات التي لم يتعرّف إليها الدليل — '+text],
+   [/^Check the wording in “([\s\S]+)” against the catalogue\.$/,(_,text)=>'راجع صياغة «'+text+'» وقارنها بما ورد في الدليل.'],
    [/^Speech recognition could not finish .+$/,()=> 'لم يكتمل التعرّف على الصوت. يمكنك كتابة النص.'],
    [/^(.+) · AED (.+) per (.+) · (\d+) available$/,(_,shop,a,u,n)=>t(shop)+' · '+a+' درهم '+per(u)+' · المتاح '+n],
    [/^Pre-order prepared · AED (.+)\. The seller can confirm the final pickup in the sales ledger\.$/,(_,a)=>'أُعدّ الطلب المسبق بقيمة '+a+' درهم. يمكن للبائع تأكيد الاستلام في سجل المبيعات.'],

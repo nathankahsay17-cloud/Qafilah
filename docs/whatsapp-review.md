@@ -1,6 +1,6 @@
 # Review a listing in WhatsApp
 
-The optional server inbox accepts Arabic or English voice notes on a configured WhatsApp Business number. A seller describes a product, quantity and AED price. Qafilah replies with an editable private review link, a text summary and a playable AI-generated Arabic recording. The readback script uses Emirati Arabic. Automated speech recognition, dialect pronunciation and product names should be validated with participating sellers.
+With WhatsApp Business connected, a seller can describe a product, quantity and price in Arabic or English. Qafilah replies with a private editing link, a written summary and a synthetic voice reading the draft in Emirati Arabic. The seller can correct names, prices and quantities before anything is published.
 
 1. From the test seller’s phone, send “I have 15 boxes of Khalas dates at 25 dirhams a box in Mezaira’a.”
 2. Reply “Make that 12 boxes” or «خلّ الكمية ١٢ علبة». The next readback should give 12 boxes at AED 25 per box. A price correction can be sent separately. For multiple products, name the item. The link supports edits to any field.
@@ -10,6 +10,6 @@ The optional server inbox accepts Arabic or English voice notes on a configured 
 
 ## Photos and order notifications
 
-Send an optional JPEG under 500 KB after describing the offer and before publishing. It accompanies the first product only. Send NOTIFY to opt in or STOP to turn alerts off. An incoming order contains an eight-character reference. Reply with PAID followed by that reference after receiving payment and handing over the order. Reply with CANCEL and the reference to release a pending hold. A new listing starts with “New offer” or «عرض يديد».
+Send an optional JPEG under 500 KB after describing the offer and before publishing. It accompanies the first product only. Send NOTIFY to opt in or STOP to turn alerts off. An incoming order contains a reference of eight characters. Reply with PAID followed by that reference after receiving payment and handing over the order. Reply with CANCEL and the reference to release a pending hold. A new listing starts with “New offer” or «عرض يديد».
 
-[Connect the business number](setup.md). Configure an approved template for alerts outside the active customer-service window. Without the business connection the browser can prepare a message for the buyer to send manually.
+[Connect the business number](setup.md). Configure an approved template for alerts outside the customer service window. Without the business connection the browser can prepare a message for the buyer to send manually.

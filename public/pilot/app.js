@@ -242,7 +242,7 @@ function setDraft(result,origin='Local catalogue'){
  el('draft-count').textContent=origin+' · '+drafting.length+(drafting.length===1?' item':' items');
  el('voice-state').textContent=origin;
  el('draft-empty').hidden=true;el('listing-form').hidden=false;el('studio-error').hidden=true;
- el('draft-note').textContent=transcriptReview?'Check any wording the catalogue could not match — '+transcriptReview:'Your offer stays a draft until you publish it.';
+ el('draft-note').textContent=transcriptReview?'Check the wording in “'+transcriptReview+'” against the catalogue.':'Your offer stays a draft until you publish it.';
  draftSource=el('transcript').value.trim();voice.enable();reviewFields();checkSource();
 }
 el('see-draft').onclick=()=>{el('draft-wrap').focus({preventScroll:true});el('draft-wrap').scrollIntoView({block:'start'});};
