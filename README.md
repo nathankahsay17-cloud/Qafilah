@@ -4,9 +4,9 @@
 
 A family in Liwa can sell dates to a festival visitor and stay in touch after the visitor goes home. The grower describes the offer in Arabic, checks the price and quantity, and approves a pickup point on the map. A QR code on the box brings the visitor back to the same family’s story and current offers.
 
-### [▶ Watch the full walkthrough · 4:48](https://raw.githack.com/nathankahsay17-cloud/Qafilah/8c8fd41f54184720d4cbd145a9ebcc5a4dd197ba/public/pilot/guide.html)
+### [▶ Watch the full walkthrough · 4:48](https://youtu.be/Sgws6jE65N0)
 
-<a href="https://raw.githack.com/nathankahsay17-cloud/Qafilah/8c8fd41f54184720d4cbd145a9ebcc5a4dd197ba/public/pilot/guide.html"><img src="qafilah-play.png" width="100%" alt="Play the full Qafilah walkthrough with chapters and captions (4:48)"></a>
+<a href="https://youtu.be/Sgws6jE65N0"><img src="qafilah-play.png" width="100%" alt="Play the full Qafilah walkthrough with chapters and captions (4:48)"></a>
 
 **[Try the guest demo](https://raw.githack.com/nathankahsay17-cloud/Qafilah/8c8fd41f54184720d4cbd145a9ebcc5a4dd197ba/public/pilot/index.html)** · [Download the MP4](public/pilot/media/demo.mp4?raw=true) · [See the pickup and reorder test](proof/README.md) · [Run locally](#run-locally)
 
