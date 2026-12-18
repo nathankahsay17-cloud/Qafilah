@@ -2,31 +2,46 @@
 
 **Team Wasl · Tatweer Community · Al Dhafra**
 
-A family in Liwa can sell dates to a festival visitor and stay in touch after the visitor goes home. The grower describes the offer in Arabic, checks the price and quantity, and approves a pickup point on the map. A QR code on the box brings the visitor back to the same family’s story and current offers.
+A visitor buys a box of dates in Liwa. Back in Dubai, how can she find the same family again?
 
-### [▶ Watch the full walkthrough · 4:48](https://youtu.be/Sgws6jE65N0)
+Qafilah is a market in Arabic and English for families along the Liwa festival route. Growers can turn a voice note into a listing, choose where visitors collect their purchases and keep selling after the festival without running a separate online shop.
 
-<a href="https://youtu.be/Sgws6jE65N0"><img src="qafilah-play.png" width="100%" alt="Play the full Qafilah walkthrough with chapters and captions (4:48)"></a>
+<a href="https://youtu.be/Sgws6jE65N0"><img src="qafilah-play.png" width="100%" alt="Play the Qafilah walkthrough"></a>
 
-**[Try the guest demo](https://raw.githack.com/nathankahsay17-cloud/Qafilah/8c8fd41f54184720d4cbd145a9ebcc5a4dd197ba/public/pilot/index.html)** · [Download the MP4](public/pilot/media/demo.mp4?raw=true) · [See the pickup and reorder test](proof/README.md) · [Run locally](#run-locally)
+**[▶ Watch the walkthrough · 4:48](https://youtu.be/Sgws6jE65N0)** · [Arabic captions](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/guide.html?lang=ar) · [Download the MP4](public/pilot/media/demo.mp4?raw=true)
 
-The player and guest demo open without an account. If the host displays an external content notice, select **Open the page**.
+**[Try Qafilah](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/index.html?lang=en)** · [جرّب قافلة بالعربية](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/index.html?lang=ar) · [Run locally](#run-locally) · [Changes since Milestone 3](#changes-since-milestone-3)
 
-In **Vendor studio**, select **Hear the 15-box offer**, **Say “Make that 12 boxes”** and **Say “Publish”**. The map shows **12 boxes at AED 25 each**. The guest listing stays in this browser. To see how customers return, select **Community pilots**, **Open grower story** and **Ask about delivery**.
+The guest demo works without an account or API key. If the preview host shows a notice, select **Open the page**. The film uses sample offers, simulated AI responses, an illustrated WhatsApp exchange and a demonstration sale.
 
-**At 4:19**, a visitor in Dubai scans the label again. She chooses two boxes of dates and reviews a WhatsApp message asking the grower for the total price and delivery date. She decides whether to send it. An enquiry leaves stock and sales unchanged.
+## From a voice note to a second order
 
-The walkthrough uses sample offers, simulated AI results and a demonstration sale. The WhatsApp exchange is an illustration.
+1. In **Vendor studio**, select **Hear the offer for 15 boxes**. Listen to the Arabic summary, then select **Say “Make that 12 boxes”** and **Say “Publish”**.
+2. On the route map, find the pickup point for **12 boxes of Khalas dates at AED 25 each**. In guest mode the offer stays in this browser.
+3. Open **Community pilots → Open grower story**. The QR label on the date box leads back to this page, with the family’s story and current offers.
+4. Select **Ask about delivery**. Choose Dubai and two boxes. The preview shows AED 50 before delivery. The family confirms the delivery terms. Preparing the enquiry leaves stock and receipts unchanged.
+
+With [OpenAI](#connect-openai) and [WhatsApp Business](#connect-whatsapp-business) connected, the grower can send a voice note, listen to the summary, correct the details and approve the pickup pin without leaving WhatsApp.
+
+## What people tried
+
+A university professor and two students tried publishing a listing and finding it on the map. They wanted to confirm the quantity and see who would be able to view the offer. Nearby pins also overlapped. Sellers can now hear the quantity before publishing and choose between a browser demo and a shared listing. Visitors can open one pin to see a list of nearby stalls.
 
 ## Changes since Milestone 3
 
-1. A visitor can hold stock for 15 minutes without creating an account. A cancellation or an expired hold makes the boxes available again. Sellers can sign in to manage stock and confirm paid pickups.
-2. Visitors who return through a grower’s QR label can preview a delivery enquiry in Arabic or English. They can ask for a price and arrival date without sharing a street address. An enquiry leaves stock and sales unchanged.
-3. An [automated market test](proof/README.md) follows a sample order through cancellation, paid pickup and a repeat purchase. It also checks duplicate requests and orders above available stock.
+| Feature | What happens |
+| --- | --- |
+| [Stock holds · 2:41](https://youtu.be/Sgws6jE65N0?t=161) | The shared server holds the requested quantity for 15 minutes. Expiry or cancellation returns it to stock. |
+| [Paid pickups · 2:59](https://youtu.be/Sgws6jE65N0?t=179) | The ledger records income only when the seller confirms pickup and payment. |
+| [Grower story · 3:31](https://youtu.be/Sgws6jE65N0?t=211) | The label opens an Arabic story with English captions and the family’s current offers. |
+| [Return visit · 4:19](https://youtu.be/Sgws6jE65N0?t=259) | Buyers can preview a delivery enquiry in either language without sharing a street address. |
+| [Market test](proof/README.md) | The test covers cancellations, duplicate requests, unavailable stock and a repeat purchase. |
 
-## Proposed pilot
+## What the market test shows
 
-A festival market coordinator could manage the shared server and help families set up pickup points and print QR labels. Each family would control its prices, stock and pickup confirmations. The guest demo requires no paid services. For a live pilot, the coordinator would divide hosting, label, support, messaging and optional AI costs by confirmed pickups and track repeat purchases separately.
+Two simulated paid pickups totalled **AED 50**. One repeat purchase accounted for **AED 25** of that total. No money changed hands. [See the stock and receipt records](proof/README.md).
+
+A festival coordinator could run the shared server and print QR labels. Each family would control prices, stock and pickup details. A pilot could track the cost per paid pickup and the share of sales from returning visitors.
 
 ## Run locally
 
@@ -79,7 +94,8 @@ One administrator manages the connections for everyone on the server. Other user
 5. Use **Record voice for AI** or **Upload voice note** and select **Analyze recording with AI**. For a product picture, use **Add a photo → Analyze photo with AI**. Review the suggestions before choosing **Use suggested names and description**. The seller supplies the picture. AI proposes the listing text.
 6. Confirm stock, public contact and pin before selecting **Shared market listing → Publish listing**. Check the result from a second browser on the same server.
 
-### Models and keys
+<details>
+<summary><strong>Model settings, privacy and API keys</strong></summary>
 
 The server uses the defaults below. To change a model, select a compatible option from the [models available to your project](https://developers.openai.com/api/docs/models) and enter its ID under **Model overrides**.
 
@@ -97,7 +113,14 @@ Enter credentials in **Manage integrations** or in the host’s private environm
 
 Text, recordings and files selected for analysis go to the configured provider. Get permission before sharing them. Keep keys, tokens, contact details, recovery codes and databases out of GitHub, screenshots and browser scripts.
 
-## Using the market
+</details>
+
+## Explore the app
+
+<details>
+<summary><strong>Seller tools, sample offers and pickup instructions</strong></summary>
+
+### Using the market
 
 | Role | What happens |
 | --- | --- |
@@ -109,7 +132,7 @@ Text, recordings and files selected for analysis go to the configured provider. 
 
 [WhatsApp voice selling](docs/whatsapp-review.md) · [Audio credits](docs/audio.md) · [Map sources and licences](public/pilot/map/ATTRIBUTION.md)
 
-## Create a listing from a voice note or text
+### Create a listing from a voice note or text
 
 Paste either offer into **Offer or transcript**.
 
@@ -123,18 +146,23 @@ Paste either offer into **Offer or transcript**.
 4. Remove the price and run the example again. Select a highlighted field to jump to it. Enter a price or choose the optional catalogue suggestion. Missing prices stay blank until the seller chooses one.
 5. Select **Publish listing** after checking the details. Browser demo listings stay in the current browser. A prepared WhatsApp message still needs the buyer to send it.
 
-## From the route map to a repeat order
+### From the route map to a repeat order
 
 1. Open **Route market** and move the **Trip preview** slider along the 28.3 km reference route between Mezaira’a and Tel Moreeb. Switch to **Stops ahead** to discover available pickup locations along the route.
-2. Open **Vendor studio** and choose **Hear the 15-box offer**. Listen to the Arabic readback, select **Say “Make that 12 boxes”**, review the corrected quantity and select **Say “Publish”**. The example shows 12 boxes of Khalas dates at AED 25 each.
+2. Open **Vendor studio** and choose **Hear the offer for 15 boxes**. Listen to the Arabic readback, select **Say “Make that 12 boxes”**, review the corrected quantity and select **Say “Publish”**. The example shows 12 boxes of Khalas dates at AED 25 each.
 3. Open **Community pilots** and select **Reserve the sixth portion**. The cook now has enough reservations to make the regag. Select **Confirm this batch** to demonstrate the cook's approval before preparation.
 4. Open **The grower’s story** to hear an illustrative Arabic recording with English captions. Explore the QR label, current stock and reorder flow, or print the label for a date box.
 5. On the grower story page, select **Ask about delivery**. Choose a product, city and quantity. Preview the request in English or Arabic. For a shared listing the app checks stock again and prepares a WhatsApp link. The visitor must send it. The farm decides whether to deliver and what to charge. A sample listing only previews the text.
 6. Return to **Route market**, select a stall and prepare an order. In **Sales ledger**, switch to **Demo orders** and confirm the pickup and payment. The receipt records household income only after seller confirmation. Export the receipts to CSV.
 
+</details>
+
 ## Host the server
 
-For automatic WhatsApp messaging, the server must be reachable over public HTTPS. The guest demo works on a static host. Accounts and integrations require the Node server.
+Use a public HTTPS address for WhatsApp and persistent storage for shared accounts.
+
+<details>
+<summary><strong>Server hosting and environment variables</strong></summary>
 
 1. Connect the **Qafilah** repository to a host that supports Node.js 24, a persistent writable disk and a process that runs continuously. Use the repository root, the directory with `package.json`. No build step is required. Set the start command to `npm start`.
 2. Attach the disk, for example at `/var/data`. Run one service instance for this SQLite database. If running both projects, give each its own domain, credentials and storage directory.
@@ -154,6 +182,8 @@ For automatic WhatsApp messaging, the server must be reachable over public HTTPS
 5. Keep the data directory private. Local data defaults to `~/.team-wasl/qafilah`. Back up the stopped database and protect the corresponding encryption key separately. Reuse the same key on restart and restore.
 
 For a private environment file, run `node --env-file=../private-qafilah.env server/local.mjs` from this repository with that file outside it. The standard start command reads the process environment.
+
+</details>
 
 ## Connect WhatsApp Business
 
@@ -211,7 +241,8 @@ A seller can start directly in chat once Meta and OpenAI are configured. Website
 
 For a repeat purchase, open the grower’s QR story on a second phone and check today’s available offers. Use a stable public URL for printed labels. See the [WhatsApp seller guide](docs/whatsapp-review.md) for Arabic commands and review rules.
 
-## API reference
+<details>
+<summary><strong>API reference and request limits</strong></summary>
 
 The browser calls the Node server on the same origin. Sign in to use account features. Only the administrator can manage integrations. Provider tokens stay on the server.
 
@@ -227,18 +258,24 @@ The browser calls the Node server on the same origin. Sign in to use account fea
 
 The local map assets are bundled. Daily limits default to 25 web AI requests per user (`USER_AI_LIMIT`), 200 overall (`TOTAL_AI_LIMIT`), 40 WhatsApp turns per number (`WA_DAILY_LIMIT`) and 250 overall (`WA_TOTAL_LIMIT`). Set usage limits and provider budgets before opening registration.
 
+</details>
+
 ## Verify the installation
 
-Run both checks from the project folder.
+Run these checks from the project folder.
 
 ~~~sh
 npm run check:media
 npm test
+node proof/check.mjs
 ~~~
 
 The media check compares the bundled files with `server/assets.json`. The tests use temporary storage and simulated provider responses. To verify live connections, run the provider checks in **Manage integrations** and confirm that a message reaches the linked phone.
 
 ## Troubleshooting
+
+<details>
+<summary><strong>Common issues and solutions</strong></summary>
 
 | Symptom | Check |
 | --- | --- |
@@ -251,5 +288,7 @@ The media check compares the bundled files with `server/assets.json`. The tests 
 | Alerts stay queued | Check consent, approved template and language, the customer service window and the message queue in the app. |
 | Settings vanish after redeployment | Reattach the same persistent data directory and restore the matching encryption key. |
 | Video appears stale or missing | Use the direct MP4 link, confirm `public/pilot/media/demo.mp4` exists and run `npm run check:media`. |
+
+</details>
 
 [More setup and maintenance details](docs/setup.md) · [Back to the film](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/guide.html)

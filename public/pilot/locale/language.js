@@ -45,7 +45,7 @@
    [/^Check the wording in “([\s\S]+)” against the catalogue\.$/,(_,text)=>'راجع صياغة «'+text+'» وقارنها بما ورد في الدليل.'],
    [/^Speech recognition could not finish .+$/,()=> 'لم يكتمل التعرّف على الصوت. يمكنك كتابة النص.'],
    [/^(.+) · AED (.+) per (.+) · (\d+) available$/,(_,shop,a,u,n)=>t(shop)+' · '+a+' درهم '+per(u)+' · المتاح '+n],
-   [/^Pre-order prepared · AED (.+)\. The seller can confirm the final pickup in the sales ledger\.$/,(_,a)=>'أُعدّ الطلب المسبق بقيمة '+a+' درهم. يمكن للبائع تأكيد الاستلام في سجل المبيعات.'],
+   [/^Preorder prepared · AED (.+)\. The seller can confirm the final pickup in the sales ledger\.$/,(_,a)=>'أُعدّ الطلب المسبق بقيمة '+a+' درهم. يمكن للبائع تأكيد الاستلام في سجل المبيعات.'],
    [/^(\d+) paid pickups? across (\d+) seller accounts?$/,(_,n,s)=>'عمليات استلام مدفوعة ('+n+') · حسابات البائعين ('+s+')'],
    [/^(.+) · (\d+) units? · Ref (.+)$/,(_,shop,n,id)=>t(shop)+' · الكمية '+n+' · المرجع '+isolate(id)],
    [/^(\d+) shared batches · (\d+) pending cook approvals$/,(_,n,m)=>'عروض مشتركة ('+n+') · بانتظار تأكيد المطبخ ('+m+')'],

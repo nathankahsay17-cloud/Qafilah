@@ -3,7 +3,7 @@
   'use strict';
 
   const sampleAr = 'عندي خمس عشرة علبة تمر خلاص، سعر العلبة خمسة وعشرين درهم، وعندي ثمان حبات رقاق، الحبة خمسة دراهم. الاستلام في مزيرعة.';
-  const sampleEn = 'I have fifteen boxes of Khalas dates at twenty-five dirhams each, and eight pieces of regag at five dirhams each. Pickup in Mezaira’a.';
+  const sampleEn = 'I have fifteen boxes of Khalas dates at 25 dirhams each, and eight pieces of regag at five dirhams each. Pickup in Mezaira’a.';
   const pricingRule = 'Illustrative AED prices per unit. For 20 or more units in stock, suggest 10% below the catalogue price, rounded to the nearest dirham. The seller chooses the final price.';
 
   function product(key, en, ar, unit, base, aliases, rates) {
@@ -22,9 +22,9 @@
     product('regag', 'Regag bread', 'خبز رقاق', 'piece', 5, ['regag', 'ragag', 'rigag', 'rgaag', 'reqaq', 'rgeig', 'رقاق', 'الرقاق', 'خبز الرقاق', 'خبز رقاق', 'رقاق اماراتي'], {pack: 16, plate: 10}),
     product('coffee', 'Arabic coffee', 'قهوة عربية', 'cup', 6, ['emirati coffee', 'arabian coffee', 'arabic gahwa', 'gahwa', 'qahwa', 'gahwah', 'coffee', 'قهوة', 'قهوه', 'القهوة', 'قهوة عربيه', 'قهوة اماراتية', 'قهوه عربي', 'دلة قهوة'], {pot: 35, bottle: 18}),
     product('luqaimat', 'Luqaimat', 'لقيمات', 'portion', 12, ['luqaymat', 'luqemat', 'lugaimat', 'leqaimat', 'logaimat', 'اللقيمات', 'لقيمات اماراتية', 'لقيمات مقرمشة'], {piece: 2, box: 18, plate: 12}),
-    product('basket', 'Palm-leaf basket', 'سلة خوص', 'piece', 35, ['palm baskets', 'palm basket', 'palm leaf baskets', 'palm leaf basket', 'handwoven basket', 'woven baskets', 'woven basket', 'خوص السلال', 'سلال الخوص', 'سلال خوص', 'سلة من الخوص', 'سلة الخوص']),
-    product('mat', 'Palm-leaf mat', 'حصير خوص', 'piece', 48, ['palm mats', 'palm mat', 'palm leaf mats', 'palm leaf mat', 'woven mats', 'woven mat', 'حصير', 'حصيرة خوص', 'حصير الخوص', 'حصائر الخوص']),
-    product('crafts', 'Palm-leaf handicrafts', 'مشغولات خوص', 'piece', 28, ['palm crafts', 'palm craft', 'palm handicrafts', 'palm leaf crafts', 'khoos', 'khoos crafts', 'خوص', 'الخوص', 'منتجات خوص', 'صناعات خوصية', 'مشغولات الخوص'])
+    product('basket', 'Palm leaf basket', 'سلة خوص', 'piece', 35, ['palm baskets', 'palm basket', 'palm leaf baskets', 'palm leaf basket', 'handwoven basket', 'woven baskets', 'woven basket', 'خوص السلال', 'سلال الخوص', 'سلال خوص', 'سلة من الخوص', 'سلة الخوص']),
+    product('mat', 'Palm leaf mat', 'حصير خوص', 'piece', 48, ['palm mats', 'palm mat', 'palm leaf mats', 'palm leaf mat', 'woven mats', 'woven mat', 'حصير', 'حصيرة خوص', 'حصير الخوص', 'حصائر الخوص']),
+    product('crafts', 'Palm leaf handicrafts', 'مشغولات خوص', 'piece', 28, ['palm crafts', 'palm craft', 'palm handicrafts', 'palm leaf crafts', 'khoos', 'khoos crafts', 'خوص', 'الخوص', 'منتجات خوص', 'صناعات خوصية', 'مشغولات الخوص'])
   ];
 
   function place(id, en, ar, lat, lon, aliases) {

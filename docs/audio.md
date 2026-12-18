@@ -13,7 +13,7 @@ The Arabic and English samples use HeyGen voices to read the same fictional offe
 
 ## English script
 
-I have fifteen boxes of Khalas dates at twenty-five dirhams each, and eight pieces of regag at five dirhams each. Pickup in Mezaira’a.
+I have fifteen boxes of Khalas dates at 25 dirhams each, and eight pieces of regag at five dirhams each. Pickup in Mezaira’a.
 
 
 ## Seller review, kitchen orders and the grower’s story
@@ -22,8 +22,8 @@ The fictional seller’s examples use Emirati wording performed by a synthetic G
 
 | Clip | Running time | English meaning |
 | --- | --- | --- |
-| review-15.mp3 | 8.3 seconds | I heard that you have fifteen boxes of Khalas dates, at twenty-five dirhams a box. Pickup is in Mezaira’a. Is that right? |
-| review-12.mp3 | 10.1 seconds | I’ve updated the quantity. You now have twelve boxes of Khalas dates, at twenty-five dirhams a box. Pickup is in Mezaira’a. If that’s right, say “Publish.” |
+| review-15.mp3 | 8.3 seconds | I heard that you have fifteen boxes of Khalas dates, at 25 dirhams a box. Pickup is in Mezaira’a. Is that right? |
+| review-12.mp3 | 10.1 seconds | Quantity corrected. You now have twelve boxes of Khalas dates, at 25 dirhams a box. Pickup is in Mezaira’a. If that’s right, say “Publish.” |
 | batch-offer.mp3 | 7.3 seconds | If six portions of regag are reserved, I can have them ready at four in the afternoon. Pickup is at my stall in Mezaira’a. |
 | heritage-ar.mp3 | 20.1 seconds | When I was little, I sat in the courtyard with my mother. We sorted our palms’ Khalas dates, one by one. She saved the soft ones for our guests, and we served them with coffee. Today I pack this box for visitors to my stall in Mezaira’a. I choose the dates the way my mother taught me. Every box reminds me of sitting there with her. |
 

@@ -57,11 +57,6 @@
       83522
     ],
     [
-      "public/pilot/media/Qafilah_Walkthrough.vtt",
-      "5e36e93983cfcafdfd1e44219ebdc4ffe3fae2715eda0966194b1d1bddc523e3",
-      7347
-    ],
-    [
       "public/pilot/media/batch-offer.mp3",
       "dcfa446664b8903a917111eb4b4f842321973ca986bb1abd54cfb109aa4e6641",
       102399
@@ -83,8 +78,8 @@
     ],
     [
       "public/pilot/media/demo.vtt",
-      "5e36e93983cfcafdfd1e44219ebdc4ffe3fae2715eda0966194b1d1bddc523e3",
-      7347
+      "af4f34821f5d9cf0ddcc1326e8e7f4dbff22751d62433c103595c17727b4bd04",
+      7301
     ],
     [
       "public/pilot/media/heritage-ar.mp3",
@@ -127,14 +122,9 @@
       138872
     ],
     [
-      "public/pilot/media/walkthrough-poster.jpg",
-      "029a90e6f477ff8cc35fedd778e55c8a68c3fdf2c4636d8e2cd849e7bf7ad0b2",
-      14112
-    ],
-    [
-      "readme-video.jpg",
-      "029a90e6f477ff8cc35fedd778e55c8a68c3fdf2c4636d8e2cd849e7bf7ad0b2",
-      14112
+      "qafilah-play.png",
+      "53a99d940bcc04cae99389453463680beb21c1d096e9209069c02e1d123f40ab",
+      1920418
     ]
   ]
 }

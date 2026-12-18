@@ -4,7 +4,7 @@ A grower in Liwa can add a QR label to a box of Khalas dates. A customer who sca
 
 ## Try the seller review
 
-Open `public/pilot/index.html` in the downloaded project. Select **Vendor studio → Hear the 15-box offer → Say “Make that 12 boxes” → Say “Publish”**. The browser returns to the route market with 12 boxes available at AED 25 each.
+Open `public/pilot/index.html` in the downloaded project. Select **Vendor studio → Hear the offer for 15 boxes → Say “Make that 12 boxes” → Say “Publish”**. The browser returns to the route market with 12 boxes available at AED 25 each.
 
 | Review the draft | Correct the quantity | Publish the offer |
 | --- | --- | --- |

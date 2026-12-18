@@ -83,10 +83,10 @@ async function run(action,d={}){
   if(action==='logout'){location.reload();return;}
   if(action==='link'){
    const text='LINK '+r.code;
-   page('<h2>'+t('Verify your phone','تأكيد الهاتف')+'</h2><p>'+t('Send this message to the business within ten minutes. Enter the reply here.','أرسل الرسالة إلى رقم الأعمال خلال عشر دقائق ثم أدخل رمز الرد هنا.')+'</p><code>'+text+'</code>'+(acc.business?'<a class="solid" href="https://wa.me/'+encodeURIComponent(acc.business)+'?text='+encodeURIComponent(text)+'" target="_blank" rel="noopener">WhatsApp ↗</a>':'')+'<form class="flow" data-form="pin">'+input('pin',t('Six-digit code','رمز من ستة أرقام'),'required inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code"')+'<button class="solid">'+t('Verify','تأكيد')+'</button></form>'+button('home',t('Back','عودة'),'plain'));return;
+   page('<h2>'+t('Verify your phone','تأكيد الهاتف')+'</h2><p>'+t('Send this message to the business within ten minutes. Enter the reply here.','أرسل الرسالة إلى رقم الأعمال خلال عشر دقائق ثم أدخل رمز الرد هنا.')+'</p><code>'+text+'</code>'+(acc.business?'<a class="solid" href="https://wa.me/'+encodeURIComponent(acc.business)+'?text='+encodeURIComponent(text)+'" target="_blank" rel="noopener">WhatsApp ↗</a>':'')+'<form class="flow" data-form="pin">'+input('pin',t('Code with 6 digits','رمز من ستة أرقام'),'required inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code"')+'<button class="solid">'+t('Verify','تأكيد')+'</button></form>'+button('home',t('Back','عودة'),'plain'));return;
   }
   const {recovery,...profile}=r;update(profile);
-  if(recovery)return page('<h2>'+t('Your account is ready','حسابك جاهز')+'</h2><p>'+t('Save this one-time recovery code privately. You need it to reset your password. It won’t appear again.','احفظ رمز الاسترداد في مكان خاص لإعادة ضبط كلمة المرور. يُستخدم مرة واحدة ولن يظهر مجددًا.')+'</p><code>'+recovery+'</code>'+button('home',t('I saved my code','حفظت الرمز'),'solid')+button('close',t('Continue','متابعة'),'plain'));
+  if(recovery)return page('<h2>'+t('Your account is ready','حسابك جاهز')+'</h2><p>'+t('Keep this recovery code private. You can use it once. You need it to reset your password. It won’t appear again.','احفظ رمز الاسترداد في مكان خاص لإعادة ضبط كلمة المرور. يُستخدم مرة واحدة ولن يظهر مجددًا.')+'</p><code>'+recovery+'</code>'+button('home',t('I saved my code','حفظت الرمز'),'solid')+button('close',t('Continue','متابعة'),'plain'));
   if(action==='login')dialog.close();else home();
  }catch(x){notify(message(x),true);}finally{pending=false;}
 }

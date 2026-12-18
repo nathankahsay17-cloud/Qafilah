@@ -7,7 +7,7 @@ import { verifySignature,transcribeAudio } from '../server/provider.mjs';
 const config={WA_APP_SECRET:'test-secret',WA_VERIFY_TOKEN:'setup-token',WA_ACCESS_TOKEN:'mock-business-token',WA_PHONE_NUMBER_ID:'123456789',META_GRAPH_VERSION:'v99.0',OPENAI_API_KEY:'mock-openai-key',PUBLIC_ORIGIN:'https://pilot.invalid'};
 const sample={object:'whatsapp_business_account',entry:[{changes:[{field:'messages',value:{metadata:{phone_number_id:config.WA_PHONE_NUMBER_ID},messages:[{id:'wa-text-123',from:'12025550134',type:'text',text:{body:'15 boxes of Khalas dates in Mezaira’a, AED 25 a box'}}]}}]}]};
 const signed=(body,okay=true)=>{const raw=JSON.stringify(body),sig='sha256='+createHmac('sha256',okay?config.WA_APP_SECRET:'other').update(raw).digest('hex');return new Request(config.PUBLIC_ORIGIN+'/api/whatsapp',{method:'POST',headers:{'x-hub-signature-256':sig},body:raw});};
-test('optional signed inbox creates one short-lived seller draft, with no automatic listing',async()=>{
+test('optional signed inbox creates a temporary seller draft, with no automatic listing',async()=>{
  const db=openMarketDatabase();let link,replyCount=0;
  const fetcher=async(url,opts)=>{
   if(String(url).includes('/responses'))return Response.json({status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify({shop:null,items:[{en:'Khalas dates',ar:'تمر خلاص',qty:15,price:25,unit:'box'}],place:'Mezaira’a'})}]}]});

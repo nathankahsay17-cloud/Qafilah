@@ -129,7 +129,7 @@ function SellerDesk(a){
   const rows=scenario?[{en:'Khalas dates',ar:'تمر خلاص',unit:'box',week:18,prior:33,estimate:16,enough:true},{en:'Regag bread',ar:'خبز رقاق',unit:'piece',week:12,prior:24,estimate:11,enough:true}]:predictDemand(history);
   $('forecast-data').innerHTML=(scenario?'<strong class="tagline">'+t('Illustrative festival scenario','سيناريو افتراضي للمهرجان')+'</strong>':'')+
    (rows.length?rows.slice(0,6).map(r=>'<div class="forecast"><strong>'+e(ar()?r.ar:r.en)+'</strong><p>'+t('Last 7 days','آخر ٧ أيام')+' · '+r.week+' '+e(SiteLanguage.local(r.unit))+'</p><div class="amountx">'+(r.enough?'≈ '+Math.round(r.estimate*(1+percent/100))+' '+e(SiteLanguage.local(r.unit)):t('Early data','بيانات أولية'))+'</div></div>').join(''):'<p>'+t('Confirm paid pickups on three different days for a product to see a weekly estimate.','أكّد الاستلام والدفع لمنتج في ثلاثة أيام مختلفة لرؤية تقدير أسبوعي.')+'</p>')+
-   '<small>'+t('65% last week and 35% of the previous three-week average. Holds are excluded.','٦٥٪ للأسبوع الأخير و٣٥٪ لمتوسط الأسابيع الثلاثة السابقة. الحجوزات المؤقتة مستبعدة.')+'</small>';
+   '<small>'+t('The estimate gives 65% weight to last week and 35% to the average of the three weeks before it. It excludes holds.','٦٥٪ للأسبوع الأخير و٣٥٪ لمتوسط الأسابيع الثلاثة السابقة. الحجوزات المؤقتة مستبعدة.')+'</small>';
   $('growth-value').textContent=(percent>0?'+':'')+percent+'%';
  }
  function ledger(force=false){

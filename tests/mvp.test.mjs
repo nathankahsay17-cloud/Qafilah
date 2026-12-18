@@ -34,7 +34,7 @@ async function instance(t,env={}){
   }
   if(x.pathname.endsWith('/8273'))return Response.json({url:'https://lookaside.fbsbx.com/file',mime_type:'image/jpeg'});
   if(x.pathname.endsWith('/9112'))return Response.json({url:'https://lookaside.fbsbx.com/voice',mime_type:'audio/ogg'});
-  if(x.pathname==='/file')return new Response(readFileSync(new URL('../readme-video.jpg',import.meta.url)));
+  if(x.pathname==='/file')return new Response(readFileSync(new URL('../public/pilot/media/demo-poster.jpg',import.meta.url)));
   if(x.pathname==='/voice')return new Response('voice note');
   if(x.pathname.endsWith('/media'))return Response.json({id:'123456'});
   if(x.pathname.endsWith('/'+wa.WA_PHONE_NUMBER_ID))return Response.json({id:wa.WA_PHONE_NUMBER_ID});
@@ -161,7 +161,7 @@ test('AI studio requires an account and returns reviewable photo and text fields
  await r('analyze',f,401);
  await r('account',identity);
  assert.equal((await r('analyze',f)).draft.shop,'Palm Farm');
- f.set('file',new Blob([readFileSync(new URL('../readme-video.jpg',import.meta.url))],{type:'image/jpeg'}),'example.jpg');
+ f.set('file',new Blob([readFileSync(new URL('../public/pilot/media/demo-poster.jpg',import.meta.url))],{type:'image/jpeg'}),'example.jpg');
  assert.equal((await r('photo',f)).ar,'تمر');
  assert.equal((await r('market')).listings.length,0);
 });
