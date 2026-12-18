@@ -4,15 +4,29 @@
 
 A family in Liwa can sell dates to a festival visitor and stay in touch after the visitor goes home. The grower describes the offer in Arabic, checks the price and quantity, and approves a pickup point on the map. A QR code on the box brings the visitor back to the same family’s story and current offers.
 
-### [▶ Watch the full walkthrough · 4:48](public/pilot/media/demo.mp4?raw=true)
+### [▶ Watch the full walkthrough · 4:48](https://raw.githack.com/nathankahsay17-cloud/Qafilah/8c8fd41f54184720d4cbd145a9ebcc5a4dd197ba/public/pilot/guide.html)
 
-<a href="public/pilot/media/demo.mp4?raw=true"><img src="qafilah-play.png" width="100%" alt="Play the full Qafilah walkthrough with chapters and captions (4:48)"></a>
+<a href="https://raw.githack.com/nathankahsay17-cloud/Qafilah/8c8fd41f54184720d4cbd145a9ebcc5a4dd197ba/public/pilot/guide.html"><img src="qafilah-play.png" width="100%" alt="Play the full Qafilah walkthrough with chapters and captions (4:48)"></a>
 
-[Download the MP4](public/pilot/media/demo.mp4?raw=true) · [See the pickup and reorder test](proof/README.md) · [Run locally](#run-locally)
+**[Try the guest demo](https://raw.githack.com/nathankahsay17-cloud/Qafilah/8c8fd41f54184720d4cbd145a9ebcc5a4dd197ba/public/pilot/index.html)** · [Download the MP4](public/pilot/media/demo.mp4?raw=true) · [See the pickup and reorder test](proof/README.md) · [Run locally](#run-locally)
+
+The player and guest demo open without an account. If the host displays an external content notice, select **Open the page**.
+
+In **Vendor studio**, select **Hear the 15-box offer**, **Say “Make that 12 boxes”** and **Say “Publish”**. The map shows **12 boxes at AED 25 each**. The guest listing stays in this browser. To see how customers return, select **Community pilots**, **Open grower story** and **Ask about delivery**.
 
 **At 4:19**, a visitor in Dubai scans the label again. She chooses two boxes of dates and reviews a WhatsApp message asking the grower for the total price and delivery date. She decides whether to send it. An enquiry leaves stock and sales unchanged.
 
 The walkthrough uses sample offers, simulated AI results and a demonstration sale. The WhatsApp exchange is an illustration.
+
+## Changes since Milestone 3
+
+1. A visitor can hold stock for 15 minutes without creating an account. A cancellation or an expired hold makes the boxes available again. Sellers can sign in to manage stock and confirm paid pickups.
+2. Visitors who return through a grower’s QR label can preview a delivery enquiry in Arabic or English. They can ask for a price and arrival date without sharing a street address. An enquiry leaves stock and sales unchanged.
+3. An [automated market test](proof/README.md) follows a sample order through cancellation, paid pickup and a repeat purchase. It also checks duplicate requests and orders above available stock.
+
+## Proposed pilot
+
+A festival market coordinator could manage the shared server and help families set up pickup points and print QR labels. Each family would control its prices, stock and pickup confirmations. The guest demo requires no paid services. For a live pilot, the coordinator would divide hosting, label, support, messaging and optional AI costs by confirmed pickups and track repeat purchases separately.
 
 ## Run locally
 
