@@ -10,7 +10,7 @@ Qafilah is a market in Arabic and English for families along the Liwa festival r
 
 **[▶ Watch the walkthrough · 4:48](https://youtu.be/Sgws6jE65N0)** · [Arabic captions](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/guide.html?lang=ar) · [Download the MP4](public/pilot/media/demo.mp4?raw=true)
 
-**[Try Qafilah](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/index.html?lang=en)** · [جرّب قافلة بالعربية](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/index.html?lang=ar) · [Run locally](#run-locally) · [Changes since Milestone 3](#changes-since-milestone-3)
+**[Try Qafilah](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/index.html?lang=en)** · [جرّب قافلة بالعربية](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/index.html?lang=ar) · [User testing and screenshots](usability/README.md) · [Run locally](#run-locally) · [Changes since Milestone 3](#changes-since-milestone-3)
 
 The guest demo works without an account or API key. If the preview host shows a notice, select **Open the page**. The film uses sample offers, simulated AI responses, an illustrated WhatsApp exchange and a demonstration sale.
 
@@ -25,7 +25,7 @@ With [OpenAI](#connect-openai) and [WhatsApp Business](#connect-whatsapp-busines
 
 ## What people tried
 
-A university professor and two students tried publishing a listing and finding it on the map. They wanted to confirm the quantity and see who would be able to view the offer. Nearby pins also overlapped. Sellers can now hear the quantity before publishing and choose between a browser demo and a shared listing. Visitors can open one pin to see a list of nearby stalls.
+University professors and students tried publishing a listing and finding it on the map. They wanted to confirm the quantity and see who would be able to view the offer. Nearby pins also overlapped. Sellers can now hear the quantity before publishing and choose between a browser demo and a shared listing. Visitors can open one pin to see a list of nearby stalls.
 
 ## Changes since Milestone 3
 
