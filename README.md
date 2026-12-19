@@ -1,5 +1,7 @@
 # Qafilah · قافلة
 
+**[Judges’ guide · Try the MVP, inspect the data flow and run the checks](JUDGES.md)**
+
 **Team Wasl · Tatweer Community · Al Dhafra**
 
 A visitor buys a box of dates in Liwa. Back in Dubai, how can she find the same family again?
