@@ -2,7 +2,7 @@
 
 [Open Vendor studio](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/index.html?lang=en#studio) · [افتح استوديو البائع](https://raw.githack.com/nathankahsay17-cloud/Qafilah/main/public/pilot/index.html?lang=ar#studio) · [Watch the market demonstration](https://www.youtube.com/watch?v=Sgws6jE65N0&t=122s)
 
-## What the team heard
+## The issues
 
 University professors and students tried publishing a listing and finding it on the map. They wanted to check the quantity before publishing and know who could see the offer. Team Wasl’s Milestone 3 notes also describe how nearby stalls could cover one another on the map.
 
